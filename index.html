@@ -92,21 +92,99 @@ h1 span{color:var(--lime)}
 
 .hidden{display:none!important}
 
-#meterBox{position:fixed;z-index:3;bottom:150px;left:50%;transform:translateX(-50%);width:min(310px,75vw);background:#101820f2;border:1px solid #ffffff45;border-radius:12px;padding:10px 12px;text-align:center;pointer-events:none;display:none}
+/* VERTICAL BASKETBALL LEGENDS-STYLE SHOT METER */
 
-#meterBox.visible{display:block}
+#meterBox{
 
-#meterTitle{font-size:9px;font-weight:900;letter-spacing:2px;margin-bottom:8px}
+ position:fixed;z-index:3;bottom:145px;left:50%;
 
-#meter{height:15px;border-radius:20px;overflow:hidden;position:relative;background:#34404a;border:1px solid #ffffff30}
+ transform:translateX(-50%);
 
-#perfectZone{position:absolute;left:48%;width:4%;height:100%;background:#a7ed32;box-shadow:0 0 12px #b9ff43}
+ width:105px;
 
-#meterFill{position:absolute;left:0;top:0;height:100%;width:0%;background:#ffffff;opacity:.12}
+ background:#101820ed;
 
-#meterNeedle{position:absolute;left:0;top:-4px;height:23px;width:3px;background:white;box-shadow:0 0 7px white;transform:translateX(-50%)}
+ border:1px solid #ffffff45;
 
-#meterHint{margin-top:6px;color:#b8c3c9;font-size:9px;font-weight:800}
+ border-radius:13px;
+
+ padding:12px 10px;
+
+ text-align:center;
+
+ pointer-events:none;
+
+ display:none;
+
+ box-shadow:0 8px 25px #0008;
+
+}
+
+#meterBox.visible{display:flex;flex-direction:column;align-items:center}
+
+#meterTitle{font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:9px;white-space:nowrap}
+
+#meter{
+
+ position:relative;
+
+ width:27px;
+
+ height:170px;
+
+ border-radius:5px;
+
+ overflow:hidden;
+
+ background:#27323a;
+
+ border:2px solid #111820;
+
+ box-shadow:0 0 0 1px #ffffff80,0 3px 8px #0008;
+
+}
+
+#perfectZone{
+
+ position:absolute;
+
+ top:0;
+
+ left:0;
+
+ width:100%;
+
+ height:16%;
+
+ background:#27e75a;
+
+ box-shadow:0 0 12px #27ff65;
+
+ z-index:2;
+
+}
+
+#meterFill{
+
+ position:absolute;
+
+ left:0;
+
+ bottom:0;
+
+ width:100%;
+
+ height:0%;
+
+ background:linear-gradient(to top,#d5a51c,#ffdf32);
+
+ z-index:1;
+
+ transition:height .025s linear;
+
+}
+
+#meterHint{margin-top:9px;color:#d7ff43;font-size:8px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
 
 #mobileControls{display:none;position:fixed;inset:0;pointer-events:none;z-index:4}
 
@@ -120,19 +198,21 @@ h1 span{color:var(--lime)}
 
 @media(max-width:700px){
 
-#mobileControls{display:block}
+ #mobileControls{display:block}
 
-#pause{top:12px;right:12px}
+ #pause{top:12px;right:12px}
 
-.brand{font-size:27px}
+ .brand{font-size:27px}
 
-#scoreboard{top:60px}
+ #scoreboard{top:60px}
 
-#modeLabel{top:112px}
+ #modeLabel{top:112px}
 
-#status{top:135px}
+ #status{top:135px}
 
-.card{padding:21px}
+ .card{padding:21px}
+
+ #meterBox{bottom:145px}
 
 }
 
@@ -146,99 +226,97 @@ h1 span{color:var(--lime)}
 
 <div id="hud">
 
-  <div class="topbar">
+ <div class="topbar">
 
-    <div><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
+  <div><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
 
-  </div>
+ </div>
 
-  <div id="scoreboard">
+ <div id="scoreboard">
 
-    <div class="score"><small>YOUR TEAM</small><strong id="homeScore">00</strong></div>
+  <div class="score"><small>YOUR TEAM</small><strong id="homeScore">00</strong></div>
 
-    <div class="score"><small>OPPONENT</small><strong id="awayScore">00</strong></div>
+  <div class="score"><small>OPPONENT</small><strong id="awayScore">00</strong></div>
 
-  </div>
+ </div>
 
-  <div id="modeLabel">PARK · 1v1</div>
+ <div id="modeLabel">PARK · 1v1</div>
 
-  <div id="status">PRACTICE PARK</div>
+ <div id="status">PRACTICE PARK</div>
 
-  <button id="pause">MENU</button>
+ <button id="pause">MENU</button>
 
-  <div id="toast"></div>
+ <div id="toast"></div>
 
 </div>
 
 <div id="meterBox">
 
-  <div id="meterTitle">RELEASE IN THE GREEN</div>
+ <div id="meterTitle">RELEASE IN GREEN</div>
 
-  <div id="meter">
+ <div id="meter">
 
-    <div id="perfectZone"></div>
+  <div id="perfectZone"></div>
 
-    <div id="meterFill"></div>
+  <div id="meterFill"></div>
 
-    <div id="meterNeedle"></div>
+ </div>
 
-  </div>
-
-  <div id="meterHint">HOLD · RELEASE IN THE GREEN</div>
+ <div id="meterHint">HOLD · RELEASE</div>
 
 </div>
 
 <div id="mobileControls">
 
-  <div id="stick"><div id="knob"></div></div>
+ <div id="stick"><div id="knob"></div></div>
 
-  <button id="pass">PASS</button>
+ <button id="pass">PASS</button>
 
-  <button id="shoot">HOLD<br>SHOOT</button>
+ <button id="shoot">HOLD<br>SHOOT</button>
 
 </div>
 
 <div id="menu">
 
-  <div class="card">
+ <div class="card">
 
-    <div class="eyebrow">WELCOME TO THE PARK</div>
+  <div class="eyebrow">WELCOME TO THE PARK</div>
 
-    <h1>MINI<br><span>HOOPS.</span></h1>
+  <h1>MINI<br><span>HOOPS.</span></h1>
 
-    <p class="description">One park. One hoop. Pick your squad and own the blacktop.</p>
+  <p class="description">One park. One hoop. Pick your squad and own the blacktop.</p>
 
-    <div class="sectionTitle">SELECT GAME MODE</div>
+  <div class="sectionTitle">SELECT GAME MODE</div>
 
-    <div class="modes">
+  <div class="modes">
 
-      <button class="mode active" data-mode="1">1v1<small>DUEL</small></button>
+   <button class="mode active" data-mode="1">1v1<small>DUEL</small></button>
 
-      <button class="mode" data-mode="2">2v2<small>DUOS</small></button>
+   <button class="mode" data-mode="2">2v2<small>DUOS</small></button>
 
-      <button class="mode" data-mode="3">3v3<small>TRIOS</small></button>
+   <button class="mode" data-mode="3">3v3<small>TRIOS</small></button>
 
-      <button class="mode" data-mode="4">4v4<small>SQUAD</small></button>
+   <button class="mode" data-mode="4">4v4<small>SQUAD</small></button>
 
-      <button class="mode" data-mode="5">5v5<small>FULL</small></button>
-
-    </div>
-
-    <button class="mainButton" id="practice">PLAY PRACTICE</button>
-
-    <div class="sectionTitle">PLAY WITH FRIENDS</div>
-
-    <button class="secondaryButton" id="createRoom">CREATE PRIVATE ROOM</button>
-
-    <input class="input hidden" id="roomCode" maxlength="12" placeholder="ENTER ROOM CODE">
-
-    <button class="secondaryButton" id="joinRoom">JOIN WITH CODE</button>
-
-    <button class="secondaryButton hidden" id="copyCode">COPY MY ROOM CODE</button>
-
-    <p class="description" id="roomMessage">Create a room to get a code, then share it with friends.</p>
+   <button class="mode" data-mode="5">5v5<small>FULL</small></button>
 
   </div>
+
+  <button class="mainButton" id="practice">PLAY PRACTICE</button>
+
+  <div class="sectionTitle">PLAY WITH FRIENDS</div>
+
+  <button class="secondaryButton" id="createRoom">CREATE PRIVATE ROOM</button>
+
+  <input class="input hidden" id="roomCode" maxlength="12" placeholder="ENTER ROOM CODE">
+
+  <button class="secondaryButton" id="joinRoom">JOIN WITH CODE</button>
+
+  <button class="secondaryButton hidden" id="copyCode">COPY MY ROOM CODE</button>
+
+  <p class="description" id="roomMessage">Create a room to get a code, then share it with friends.</p>
+
+ </div>
 
 </div>
 
@@ -330,7 +408,7 @@ function addLine(points,mat,radius=.035){
 
 }
 
-/* COURT: ONE FLOOR ONLY. NO STACKED PLANES. */
+/* COURT */
 
 const grass=material(0x65746b);
 
@@ -538,11 +616,7 @@ const ballVelocity=new THREE.Vector3();
 
 let ballHeld=true,ballFlying=false,score=0,opponentScore=0;
 
-let previousBallZ=0;
-
-let scoreCooldown=0;
-
-let resetTimer=0;
+let previousBallZ=0,scoreCooldown=0,resetTimer=0;
 
 function resetBall(){
 
@@ -572,21 +646,23 @@ function updateScores(){
 
 }
 
-/* HARD BACK-AND-FORTH SHOOTING METER */
+/* VERTICAL UPWARD SHOT METER */
 
 const meterBox=document.querySelector('#meterBox');
 
-const needle=document.querySelector('#meterNeedle');
+const meterFill=document.querySelector('#meterFill');
 
 const meterHint=document.querySelector('#meterHint');
 
-const perfectZone=document.querySelector('#perfectZone');
-
 let charging=false,chargeStart=0,chargeValue=0;
 
-const meterSweepDuration=780;
+/* Time to fill from bottom to top. */
 
-const perfectHalfWidth=.02;
+const meterFillDuration=1650;
+
+/* Green zone begins at 84% and continues to the top. */
+
+const perfectStart=.84;
 
 function startCharge(){
 
@@ -598,9 +674,11 @@ function startCharge(){
 
  chargeValue=0;
 
+ meterFill.style.height='0%';
+
  meterBox.classList.add('visible');
 
- meterHint.textContent='HOLD · RELEASE IN THE TINY GREEN ZONE';
+ meterHint.textContent='HOLD · RELEASE IN GREEN';
 
 }
 
@@ -610,13 +688,19 @@ function updateMeter(){
 
  const elapsed=performance.now()-chargeStart;
 
- const cycle=(elapsed%meterSweepDuration)/meterSweepDuration;
+ chargeValue=Math.min(1,elapsed/meterFillDuration);
 
- // Triangle wave: 0 to 1, then back to 0.
+ meterFill.style.height=`${chargeValue*100}%`;
 
- chargeValue=cycle<.5?cycle*2:2-cycle*2;
+ if(chargeValue>=perfectStart){
 
- needle.style.left=`${chargeValue*100}%`;
+  meterHint.textContent='PERFECT ZONE!';
+
+ }else{
+
+  meterHint.textContent='HOLD · KEEP FILLING';
+
+ }
 
 }
 
@@ -640,11 +724,11 @@ function shootBall(power){
 
  ballHeld=false;ballFlying=true;
 
- const distance=Math.abs(power-.5);
+ const perfect=power>=perfectStart&&power<=1;
 
- const perfect=distance<=perfectHalfWidth;
+ const distance=Math.abs(power-.93);
 
- const accuracy=Math.max(0,1-distance/.5);
+ const accuracy=Math.max(0,1-distance/.93);
 
  const missAmount=(1-accuracy)*2.6;
 
@@ -666,7 +750,7 @@ function shootBall(power){
 
  else if(accuracy>.78)toast('GOOD RELEASE!');
 
- else if(power<.5)toast('EARLY RELEASE!');
+ else if(power<perfectStart)toast('EARLY RELEASE!');
 
  else toast('LATE RELEASE!');
 
@@ -989,8 +1073,6 @@ function update(delta){
    ball.position.addScaledVector(ballVelocity,delta);
 
    ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
-
-   // Only count a basket when the ball crosses the hoop plane while descending.
 
    const crossedHoop=previousBallZ>-10.15&&ball.position.z<=-10.15;
 
