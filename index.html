@@ -1,0 +1,384 @@
+Here’s the full MINI HOOPS code. Copy everything into your GitHub index.html editor.
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MINI HOOPS — 1v1</title>
+<style>
+:root{--blue:#39a9ff;--orange:#ff8735;--ink:#18243a}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;background:#9adfff;color:var(--ink)}
+#game{position:fixed;inset:0}
+canvas{display:block}
+.panel{background:rgba(255,255,255,.9);border:2px solid white;box-shadow:0 12px 35px #28628b30;backdrop-filter:blur(12px);border-radius:20px}
+#menu{position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(135deg,#62c7ffcc,#9be9e0bb 55%,#ffd19ccc);z-index:5}
+.menu-card{width:min(480px,100%);padding:26px;text-align:center}
+.logo{font-size:clamp(42px,9vw,70px);font-weight:1000;letter-spacing:-4px;line-height:1;color:#1689d9;text-shadow:3px 4px 0 white,6px 8px 0 #ff9a42}
+.sub{font-weight:700;color:#51667d;margin:12px 0 22px}
+button,input{font:inherit;border:0;border-radius:13px;padding:13px 16px}
+button{font-weight:850;cursor:pointer;background:#168fe0;color:white;box-shadow:0 5px 0 #0868ad}
+button.secondary{background:#ff963e;box-shadow:0 5px 0 #d76a1e}
+button.ghost{background:#e8f5ff;color:#176fae;box-shadow:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#joinRow{display:flex;gap:8px;margin-top:10px}
+#roomInput{min-width:0;flex:1;background:#eef7ff;text-align:center;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+#menuStatus{min-height:22px;margin-top:14px;font-size:13px;color:#526b82;font-weight:700}
+#hud{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:9px 14px;z-index:2}
+.score{font-size:24px;font-weight:1000}
+.blue{color:#168fe0}.orange{color:#e96b19}
+#status{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:2;padding:8px 13px;font-size:12px;font-weight:850}
+#help{position:fixed;left:14px;top:14px;padding:10px 13px;font-size:12px;font-weight:750;z-index:2;display:none}
+#leave{position:fixed;right:14px;top:14px;z-index:3;display:none;padding:9px 12px}
+#touch{position:fixed;bottom:18px;left:0;right:0;display:none;justify-content:space-between;align-items:end;padding:0 18px;z-index:3;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:5px;pointer-events:auto}
+.pad button,.shoot{padding:0;border-radius:14px;background:#ffffffd9;color:#176fae;box-shadow:0 4px 0 #8bbbd8;font-size:20px;touch-action:none}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.shoot{width:76px;height:76px;border-radius:50%;background:#ff963e;color:white;box-shadow:0 6px 0 #c96620;font-size:14px;font-weight:1000}
+#end{position:fixed;inset:0;display:none;place-items:center;background:#17304c77;z-index:6;padding:18px}
+#end .panel{padding:26px;text-align:center;max-width:360px;width:100%}
+@media(max-width:700px){#help{display:none!important}#touch{display:flex}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="menu">
+ <div class="menu-card panel">
+  <div class="logo">MINI<br>HOOPS</div>
+  <div class="sub">ONE COURT. TWO PLAYERS. WHO'S GOT GAME?</div>
+  <div class="actions">
+   <button id="create">CREATE ROOM</button>
+   <button id="quick" class="secondary">PRACTICE</button>
+  </div>
+  <div id="joinRow">
+   <input id="roomInput" maxlength="6" placeholder="ROOM CODE">
+   <button id="join">JOIN</button>
+  </div>
+  <div id="menuStatus">Create a room and share its code with a friend.</div>
+ </div>
+</div>
+<div id="hud" class="panel">
+ <span class="score blue" id="s1">0</span> —
+ <span class="score orange" id="s2">0</span>
+ <span style="font-size:11px;font-weight:900">FIRST TO 11</span>
+</div>
+<div id="status" class="panel" style="display:none"></div>
+<div id="help" class="panel">WASD / ARROWS: MOVE<br>SPACE / CLICK: SHOOT</div>
+<button id="leave" class="ghost">EXIT MATCH</button>
+<div id="touch">
+ <div class="pad">
+  <button class="up" data-key="w">▲</button>
+  <button class="left" data-key="a">◀</button>
+  <button class="down" data-key="s">▼</button>
+  <button class="right" data-key="d">▶</button>
+ </div>
+ <button class="shoot" id="shootTouch">SHOOT</button>
+</div>
+<div id="end"><div class="panel">
+ <h1 id="endTitle">BUCKET!</h1>
+ <p id="endText"></p>
+ <button id="again">BACK TO MENU</button>
+</div></div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock3,players=[],ball,ballVel=new THREE.Vector3(),ballActive=false;
+let peer=null,conn=null,role='practice',roomCode='',connected=false,gameOver=false;
+let myId=0,score=[0,0],lastSend=0;
+const keys={w:false,a:false,s:false,d:false};
+const remote={x:0,z:0,rot:0};
+const state={x:0,z:8,rot:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const vec=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mat(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.75});
+}
+function box(w,h,d,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+ o.position.set(x,y,z);scene.add(o);return o;
+}
+function cylinder(rt,rb,h,m,x,y,z){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),m);
+ o.position.set(x,y,z);scene.add(o);return o;
+}
+function makePlayer(color,accent){
+ const group=new THREE.Group(),skin=mat('#f6c28b');
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.72,5,12),mat(color));
+ body.position.y=1.25;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),skin);
+ head.position.y=2.12;group.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.39,16,12,0,Math.PI*2,0,Math.PI*.55),mat('#49372f'));
+ hair.position.y=2.25;group.add(hair);
+ for(const x of [-.25,.25]){
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,4,8),mat('#26354a'));
+  leg.position.set(x,.48,0);group.add(leg);
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.52),mat(accent));
+  shoe.position.set(x,.16,.12);group.add(shoe);
+ }
+ for(const x of [-.58,.58]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.58,4,8),skin);
+  arm.position.set(x,1.35,0);arm.rotation.z=x<0?-.3:.3;group.add(arm);
+ }
+ scene.add(group);return group;
+}
+function hoop(z,dir){
+ const orange=mat('#ff8735'),white=mat('#fff8e8'),metal=mat('#8fa9bd');
+ box(.12,1.1,.12,metal,0,4.25,z+dir*.85);
+ box(2.2,1.45,.12,white,0,4.5,z+dir*.55);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.62,.075,10,32),orange);
+ rim.rotation.x=Math.PI/2;rim.position.set(0,3.75,z);scene.add(rim);
+ const netMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.8});
+ for(let i=0;i<12;i++){
+  const a=i/12*Math.PI*2;
+  const geo=new THREE.BufferGeometry().setFromPoints([
+   vec(Math.cos(a)*.58,3.72,z),vec(Math.cos(a)*.34,3,z)
+  ]);
+  scene.add(new THREE.Line(geo,netMat));
+ }
+}
+function init3D(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color('#91d9ff');
+ scene.fog=new THREE.Fog('#91d9ff',35,75);
+ camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,100);
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ $('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight('#fff','#6d9cbd',2));
+ const sun=new THREE.DirectionalLight('#fff4d9',2.2);
+ sun.position.set(-8,16,10);sun.castShadow=true;scene.add(sun);
+ box(200,.2,200,mat('#71c98b'),0,-.25,0);
+ box(18,.18,30,mat('#f5a34b'),0,-.08,0);
+ box(17.5,.025,29.5,mat('#ef9b48'),0,.02,0);
+ const lineMat=mat('#fff0cf');
+ box(17.4,.035,.1,lineMat,0,.07,0);
+ box(.1,.035,29.4,lineMat,-8.7,.07,0);
+ box(.1,.035,29.4,lineMat,8.7,.07,0);
+ const center=new THREE.Mesh(new THREE.TorusGeometry(2.1,.055,8,48),lineMat);
+ center.rotation.x=Math.PI/2;center.position.y=.08;scene.add(center);
+ hoop(-14,1);hoop(14,-1);
+ for(let i=0;i<10;i++){
+  const x=i%2?-12:12,z=-13+i*3;
+  cylinder(.05,.1,2,mat('#8c6848'),x,1,z);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.1,12,10),mat('#43bd91'));
+  crown.position.set(x,2.5,z);scene.add(crown);
+ }
+ players=[makePlayer('#32aaff','#164b9a'),makePlayer('#ff9347','#a94327')];
+ players[0].position.set(0,0,8);
+ players[1].position.set(0,0,-8);
+ players[1].rotation.y=Math.PI;
+ ball=new THREE.Mesh(new THREE.SphereGeometry(.34,24,18),mat('#e87827'));
+ ball.position.set(0,.4,7.5);scene.add(ball);
+ const seams=new THREE.Mesh(new THREE.TorusGeometry(.34,.012,6,40),mat('#34231c'));
+ seams.rotation.y=Math.PI/2;ball.add(seams);
+ window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+ });
+ renderer.setAnimationLoop(tick);
+}
+function resetBall(){
+ ball.position.set(players[0].position.x,.4,players[0].position.z-.5);
+ ballVel.set(0,0,0);ballActive=false;
+}
+function startMatch(r='practice'){
+ role=r;myId=r==='guest'?1:0;score=[0,0];gameOver=false;
+ connected=r==='practice';
+ state.x=0;state.z=myId===0?8:-8;
+ state.rot=myId===0?0:Math.PI;
+ remote.x=0;remote.z=myId===0?-8:8;
+ players[0].position.set(0,0,8);
+ players[1].position.set(0,0,-8);
+ players[1].rotation.y=Math.PI;
+ resetBall();
+ $('s1').textContent='0';$('s2').textContent='0';
+ $('hud').style.display='flex';$('help').style.display='block';
+ $('leave').style.display='block';$('status').style.display='block';
+ $('status').textContent=r==='practice'?'PRACTICE MODE':
+ r==='host'?'ROOM '+roomCode+' · WAITING FOR PLAYER 2':'CONNECTING…';
+ $('menu').style.display='none';$('end').style.display='none';
+}
+function setStatus(s){$('menuStatus').textContent=s}
+function cleanPeer(){
+ if(conn){conn.close();conn=null}
+ if(peer){peer.destroy();peer=null}
+ connected=false;
+}
+function makeCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+$('create').onclick=()=>{
+ cleanPeer();roomCode=makeCode();setStatus('Creating room…');
+ peer=new Peer('minihoops-'+roomCode.toLowerCase());
+ peer.on('open',()=>{startMatch('host');setStatus('Room ready: '+roomCode)});
+ peer.on('connection',c=>{if(conn){c.close();return}conn=c;wireConnection()});
+ peer.on('error',e=>setStatus('Could not create room. Try again. ('+e.type+')'));
+};
+function wireConnection(){
+ conn.on('open',()=>{
+  connected=true;$('status').textContent='PLAYER 2 CONNECTED · FIRST TO 11';
+  conn.send({type:'hello',code:roomCode});
+  setStatus('Friend connected!');
+ });
+ conn.on('data',d=>{
+  if(!d||typeof d!=='object')return;
+  if(d.type==='hello'){
+   connected=true;$('status').textContent='CONNECTED · FIRST TO 11';
+  }
+  if(d.type==='state'&&role==='host'){
+   remote.x=d.x;remote.z=d.z;remote.rot=d.rot;
+   if(d.shoot)shoot(1,d.power||1);
+  }
+  if(d.type==='snapshot'&&role==='guest'){
+   remote.x=d.p0.x;remote.z=d.p0.z;remote.rot=d.p0.rot;
+   score=d.score;$('s1').textContent=score[0];$('s2').textContent=score[1];
+   ball.position.set(d.ball.x,d.ball.y,d.ball.z);
+   ballActive=d.ball.active;
+   if(d.over)finish(d.winner);
+  }
+ });
+ conn.on('close',()=>{connected=false;$('status').textContent='OPPONENT DISCONNECTED'});
+ conn.on('error',()=>{connected=false;$('status').textContent='CONNECTION ISSUE'});
+}
+$('join').onclick=()=>{
+ const code=$('roomInput').value.trim().toLowerCase();
+ if(code.length!==6){setStatus('Enter the 6-character room code.');return}
+ cleanPeer();roomCode=code;setStatus('Joining '+code.toUpperCase()+'…');
+ peer=new Peer();
+ peer.on('open',()=>{
+  conn=peer.connect('minihoops-'+code,{reliable:true});
+  wireConnection();
+  conn.on('open',()=>{
+   startMatch('guest');
+   $('status').textContent='CONNECTED · FIRST TO 11';
+  });
+ });
+ peer.on('error',e=>setStatus('Could not join. Check the code. ('+e.type+')'));
+};
+$('quick').onclick=()=>{cleanPeer();startMatch('practice')};
+function shoot(player,power=1){
+ if(ballActive||gameOver)return;
+ const p=players[player].position,targetZ=player===0?-14:14;
+ const dir=new THREE.Vector3(-p.x*.055,0,targetZ-p.z).normalize();
+ ball.position.set(p.x,.95,p.z+(player===0?-.45:.45));
+ ballVel.set(dir.x*8,8.2+power*.8,dir.z*10);
+ ballActive=true;
+}
+function doShoot(){
+ if(gameOver)return;
+ if(role==='guest'){
+  if(conn&&connected)conn.send({type:'state',x:state.x,z:state.z,rot:state.rot,shoot:true,power:1});
+ }else shoot(0,1);
+}
+function finish(winner){
+ gameOver=true;
+ $('endTitle').textContent=winner===myId?'YOU WIN! 🏆':'NICE GAME!';
+ $('endText').textContent='Final score: '+score[0]+' — '+score[1];
+ $('end').style.display='grid';
+}
+function updateBall(dt){
+ if(!ballActive)return;
+ ballVel.y-=18*dt;ball.position.addScaledVector(ballVel,dt);
+ const target=ballVel.z<0?-14:14;
+ if(Math.abs(ball.position.z-target)<.24&&ball.position.y>3.25&&ball.position.y<4.2&&Math.abs(ball.position.x)<.65){
+  const scorer=ballVel.z<0?0:1;
+  score[scorer]++;$('s1').textContent=score[0];$('s2').textContent=score[1];
+  ballActive=false;ballVel.set(0,0,0);
+  $('status').textContent=scorer===myId?'BUCKET! +1':'OPPONENT SCORED!';
+  if(score[scorer]>=11){
+   if(role==='host'&&conn&&connected)conn.send({type:'snapshot',p0:{x:players[0].position.x,z:players[0].position.z,rot:0},score,ball:{x:0,y:.4,z:0,active:false},over:true,winner:scorer});
+   finish(scorer);return;
+  }
+  setTimeout(()=>{
+   if(!gameOver){
+    players[0].position.set(0,0,8);
+    players[1].position.set(0,0,-8);
+    resetBall();$('status').textContent='CHECK BALL · FIRST TO 11';
+   }
+  },850);
+ }
+ if(ball.position.y<.35){
+  ball.position.y=.35;ballVel.y=Math.abs(ballVel.y)*.55;
+  ballVel.x*=.82;ballVel.z*=.82;
+ }
+ if(ball.position.y<.55&&ballVel.length()<1.1){ballActive=false;ballVel.set(0,0,0)}
+ if(Math.abs(ball.position.x)>9||Math.abs(ball.position.z)>16){ballActive=false;ballVel.set(0,0,0)}
+}
+function tick(){
+ const dt=Math.min(clock3?.getDelta?.()||.016,.04);
+ if(!scene)return;
+ if(!gameOver&&$('menu').style.display==='none'){
+  const speed=7.5;
+  const dx=(keys.d?1:0)-(keys.a?1:0);
+  const dz=(keys.s?1:0)-(keys.w?1:0);
+  const len=Math.hypot(dx,dz)||1;
+  state.x=clamp(state.x+dx/len*speed*dt,-8,8);
+  state.z=clamp(state.z+dz/len*speed*dt,myId===0?-2:2,myId===0?14:-14);
+  const p=players[myId];p.position.set(state.x,0,state.z);
+  if(dx||dz){state.rot=Math.atan2(dx,dz);p.rotation.y=state.rot}
+  const other=players[1-myId];
+  other.position.x+=(remote.x-other.position.x)*.18;
+  other.position.z+=(remote.z-other.position.z)*.18;
+  other.rotation.y=remote.rot;
+  if(role!=='guest')updateBall(dt);
+  if(role==='host'&&conn&&connected&&performance.now()-lastSend>45){
+   conn.send({type:'snapshot',
+    p0:{x:players[0].position.x,z:players[0].position.z,rot:players[0].rotation.y},
+    score,ball:{x:ball.position.x,y:ball.position.y,z:ball.position.z,active:ballActive},
+    over:gameOver});
+   lastSend=performance.now();
+  }
+  if(role==='guest'&&conn&&connected&&performance.now()-lastSend>45){
+   conn.send({type:'state',x:state.x,z:state.z,rot:state.rot});
+   lastSend=performance.now();
+  }
+ }
+ const follow=players[myId]?.position||vec(0,0,8);
+ const desired=vec(follow.x,follow.y+8,follow.z+(myId===0?10:-10));
+ camera.position.lerp(desired,.08);
+ camera.lookAt(follow.x,1.1,follow.z+(myId===0?-2:2));
+ renderer.render(scene,camera);
+}
+function pressKey(k,v){keys[k]=v}
+window.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+ if(k==='w'||k==='arrowup')pressKey('w',true);
+ if(k==='s'||k==='arrowdown')pressKey('s',true);
+ if(k==='a'||k==='arrowleft')pressKey('a',true);
+ if(k==='d'||k==='arrowright')pressKey('d',true);
+ if(k===' '&&!e.repeat)doShoot();
+});
+window.addEventListener('keyup',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='w'||k==='arrowup')pressKey('w',false);
+ if(k==='s'||k==='arrowdown')pressKey('s',false);
+ if(k==='a'||k==='arrowleft')pressKey('a',false);
+ if(k==='d'||k==='arrowright')pressKey('d',false);
+});
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();pressKey(k,true)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>
+  b.addEventListener(ev,()=>pressKey(k,false)));
+});
+$('shootTouch').addEventListener('pointerdown',e=>{e.preventDefault();doShoot()});
+$('game').addEventListener('pointerdown',e=>{
+ if($('menu').style.display==='none'&&e.target===renderer.domElement)doShoot();
+});
+$('leave').onclick=()=>{
+ cleanPeer();$('menu').style.display='grid';
+ $('hud').style.display='none';$('help').style.display='none';
+ $('leave').style.display='none';$('status').style.display='none';
+ $('end').style.display='none';
+ setStatus('Create a room and share its code with a friend.');
+};
+$('again').onclick=()=>$('leave').click();
+init3D();clock3=new THREE.Clock();
+</script>
+</body>
+</html>
+
+After pasting, tap Commit changes. Keep the filename as index.html. 🏀
