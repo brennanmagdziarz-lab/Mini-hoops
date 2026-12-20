@@ -16,7 +16,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;600;700;800;900&display=swap');
 
-:root{--lime:#d7ff43;--dark:#101820}
+:root{--lime:#d7ff43}
 
 *{box-sizing:border-box}
 
@@ -32,7 +32,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 #hud{position:fixed;inset:0;pointer-events:none}
 
-.topbar{position:absolute;top:15px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:start}
+.topbar{position:absolute;top:15px;left:18px;right:18px;display:flex;justify-content:space-between}
 
 .brand{font:900 34px/.85 'Barlow Condensed';letter-spacing:2px;text-shadow:0 3px 15px #000}
 
@@ -62,7 +62,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 #toast.perfect{color:#d7ff43}
 
-#toast.good{color:#baff91}
+#toast.good{color:#aaff91}
 
 #toast.early{color:#ffdf45}
 
@@ -110,7 +110,7 @@ h1 span{color:var(--lime)}
 
 #meter{position:relative;width:29px;height:180px;border-radius:5px;overflow:hidden;background:#27323a;border:2px solid #111820;box-shadow:0 0 0 1px #ffffff80,0 3px 8px #0008}
 
-#meterFill{position:absolute;left:0;bottom:0;width:100%;height:0%;background:linear-gradient(to top,#ff3030 0%,#ff3030 18%,#ffd52e 52%,#b7ff4a 82%,#20e85b 100%);background-size:100% 180px;background-position:bottom;z-index:1}
+#meterFill{position:absolute;left:0;bottom:0;width:100%;height:0%;background:linear-gradient(to top,#ff3030 0%,#ff3030 18%,#ffd52e 52%,#aaff91 82%,#20e85b 100%);z-index:1}
 
 #meterHint{margin-top:9px;color:#d7ff43;font-size:8px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
 
@@ -139,8 +139,6 @@ h1 span{color:var(--lime)}
  #status{top:135px}
 
  .card{padding:21px}
-
- #meterBox{bottom:145px}
 
 }
 
@@ -316,49 +314,97 @@ function addFloor(w,d,mat,x=0,z=0,y=0){
 
 }
 
-function addLine(points,mat,radius=.035){
+/* COURT - STRAIGHT BOUNDARIES AND CLEAN MARKINGS */
 
- const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+const grass=material(0x65746b),asphalt=material(0x303a40);
 
- const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,60,radius,8,false),mat);
+const courtLine=material(0xf3f1e9);
 
- scene.add(mesh);return mesh;
-
-}
-
-/* COURT */
-
-const grass=material(0x65746b),asphalt=material(0x303a40),lines=material(0xf0ede4);
+const courtPaint=material(0x42525b);
 
 addFloor(100,100,grass,0,0,-.12);
 
 addFloor(20,28,asphalt,0,0,0);
 
-addLine([[-7,.055,-11],[7,.055,-11],[7,.055,11],[-7,.055,11],[-7,.055,-11]],lines,.045);
+// Draw markings as thin rectangular strips, not tubes.
 
-addLine([[-7,.055,0],[7,.055,0]],lines,.04);
+function courtStrip(x,z,w,d,y=.025){
 
-addLine([[-2.4,.055,-10.9],[-2.4,.055,-6],[2.4,.055,-6],[2.4,.055,-10.9]],lines,.04);
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),courtLine);
 
-function makeArc(radius,start,end,z){
+ mesh.position.set(x,y,z);
 
- const points=[];
+ mesh.receiveShadow=true;
 
- for(let i=0;i<=50;i++){
+ scene.add(mesh);
 
-  const a=start+(end-start)*i/50;
-
-  points.push([Math.cos(a)*radius,.06,z+Math.sin(a)*radius]);
-
- }
-
- addLine(points,lines,.04);
+ return mesh;
 
 }
 
-makeArc(2.4,Math.PI,Math.PI*2,-6);
+function courtArc(radius,start,end,zCenter,y=.045){
 
-makeArc(6.4,Math.PI*.13,Math.PI*.87,-10.8);
+ const points=[];
+
+ const count=100;
+
+ for(let i=0;i<=count;i++){
+
+  const a=start+(end-start)*i/count;
+
+  points.push(new THREE.Vector3(Math.cos(a)*radius,y,zCenter+Math.sin(a)*radius));
+
+ }
+
+ const geometry=new THREE.BufferGeometry().setFromPoints(points);
+
+ const materialLine=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xf3f1e9}));
+
+ scene.add(materialLine);
+
+}
+
+// Court outside boundary.
+
+courtStrip(0,-11,14,.09);
+
+courtStrip(0,11,14,.09);
+
+courtStrip(-7,0,.09,22);
+
+courtStrip(7,0,.09,22);
+
+// Half-court center line.
+
+courtStrip(0,0,14,.07);
+
+// Painted key, straight and rectangular.
+
+addFloor(4.8,5.2,courtPaint,0,-8.3,.018);
+
+courtStrip(0,-10.9,4.9,.07,.055);
+
+courtStrip(-2.45,-8.3,.07,5.2,.055);
+
+courtStrip(2.45,-8.3,.07,5.2,.055);
+
+courtStrip(0,-5.7,4.9,.07,.055);
+
+// Free throw circle, smooth and symmetrical.
+
+courtArc(2.4,Math.PI,Math.PI*2,-5.7,.06);
+
+// Three-point line: straight side sections and a smooth front arc.
+
+courtStrip(-6.4,-4.7,.07,12.6,.055);
+
+courtStrip(6.4,-4.7,.07,12.6,.055);
+
+courtArc(6.4,Math.PI,Math.PI*2,-10.7,.06);
+
+// Hoop restricted area / backboard markings.
+
+courtStrip(0,-10.35,2.1,.055,.06);
 
 /* HOOP */
 
@@ -382,7 +428,21 @@ for(let i=0;i<12;i++){
 
  const a=i/12*Math.PI*2;
 
- addLine([[Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46],[Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28]],netMat,.012);
+ const strand=new THREE.Mesh(
+
+  new THREE.BufferGeometry().setFromPoints([
+
+   new THREE.Vector3(Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46),
+
+   new THREE.Vector3(Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28)
+
+  ]),
+
+  new THREE.LineBasicMaterial({color:0xe4e7e5})
+
+ );
+
+ scene.add(strand);
 
 }
 
@@ -400,9 +460,13 @@ for(let x=-10;x<=10;x+=2){
 
 for(const y of [.5,1.2,1.9]){
 
- addLine([[-10,y,13],[10,y,13]],fence,.025);
+ for(let x=-10;x<10;x+=2){
 
- addLine([[-10,y,-13],[10,y,-13]],fence,.025);
+  addBox(2,.05,.05,fence,x+1,y,13);
+
+  addBox(2,.05,.05,fence,x+1,y,-13);
+
+ }
 
 }
 
@@ -432,7 +496,9 @@ for(let i=0;i<10;i++){
 
 for(const [x,z] of [[-9,-12],[9,-12],[-9,12],[9,12]]){
 
- addCylinder(.09,6,steel,x,3,z);addBox(.7,.13,.3,steel,x,6,z);
+ addCylinder(.09,6,steel,x,3,z);
+
+ addBox(.7,.13,.3,steel,x,6,z);
 
 }
 
@@ -490,14 +556,6 @@ const remotePlayers=new Map();
 
 let mode=1;
 
-function removeRemotePlayers(){
-
- for(const p of remotePlayers.values())scene.remove(p.mesh);
-
- remotePlayers.clear();
-
-}
-
 function addRemotePlayer(id){
 
  if(remotePlayers.has(id))return;
@@ -548,11 +606,7 @@ function toast(message,type=''){
 
  const el=document.querySelector('#toast');
 
- el.textContent=message;
-
- el.className='';
-
- el.classList.add('show');
+ el.textContent=message;el.className='';el.classList.add('show');
 
  if(type)el.classList.add(type);
 
@@ -570,7 +624,7 @@ function updateScores(){
 
 }
 
-/* CONTINUOUS UP-AND-DOWN METER */
+/* SHOT METER */
 
 const meterBox=document.querySelector('#meterBox');
 
@@ -586,11 +640,7 @@ function startCharge(){
 
  if(!playing||charging||!ballHeld)return;
 
- charging=true;
-
- chargeStart=performance.now();
-
- chargeValue=0;
+ charging=true;chargeStart=performance.now();chargeValue=0;
 
  meterFill.style.height='0%';
 
@@ -608,15 +658,13 @@ function updateMeter(){
 
  const cycle=(elapsed%meterCycleDuration)/meterCycleDuration;
 
- // The bar travels all the way up and all the way back down.
-
  chargeValue=cycle<.5?cycle*2:2-cycle*2;
 
  meterFill.style.height=`${chargeValue*100}%`;
 
- if(chargeValue>=.92)meterHint.textContent='PERFECT!';
+ if(chargeValue>=.97)meterHint.textContent='PERFECT!';
 
- else if(chargeValue>=.65)meterHint.textContent='GOOD!';
+ else if(chargeValue>=.80)meterHint.textContent='GOOD!';
 
  else if(chargeValue>=.35)meterHint.textContent='EARLY';
 
@@ -628,9 +676,7 @@ function finishCharge(){
 
  if(!charging)return;
 
- updateMeter();
-
- charging=false;
+ updateMeter();charging=false;
 
  meterBox.classList.remove('visible');
 
@@ -642,39 +688,53 @@ function shootBall(power){
 
  if(!ballHeld)return;
 
- ballHeld=false;
+ ballHeld=false;ballFlying=true;
 
- ballFlying=true;
+ let probability,label,type;
 
- let accuracy,label,type;
+ if(power>=.97){
 
- if(power>=.92){
+  probability=1;label='PERFECT!';type='perfect';
 
-  accuracy=1;label='PERFECT!';type='perfect';
+ }else if(power>=.80){
 
- }else if(power>=.65){
-
-  accuracy=.85;label='GOOD!';type='good';
+  probability=.75;label='GOOD!';type='good';
 
  }else if(power>=.35){
 
-  accuracy=.55;label='EARLY!';type='early';
+  probability=.40;label='EARLY!';type='early';
 
  }else{
 
-  accuracy=.25;label='VERY EARLY!';type='veryearly';
+  probability=.01;label='VERY EARLY!';type='veryearly';
 
  }
 
  toast(label,type);
 
- // Keep imperfect attempts close to the hoop so they can reach the rim.
+ // Random make roll, with guaranteed make on perfect timing.
 
- const missLimit=power>=.92?.03:power>=.65?.12:power>=.35?.24:.34;
+ const made=probability===1||Math.random()<probability;
 
- const horizontalMiss=(Math.random()-.5)*2*missLimit;
+ // Aim toward the hoop, with small realistic variation for imperfect releases.
 
- const verticalMiss=(Math.random()-.5)*missLimit*.35;
+ let horizontalMiss=0;
+
+ let verticalMiss=0;
+
+ if(!made){
+
+  horizontalMiss=(Math.random()<.5?-1:1)*(.65+Math.random()*.8);
+
+  verticalMiss=(Math.random()-.5)*.3;
+
+ }else if(probability<1){
+
+  horizontalMiss=(Math.random()-.5)*.12;
+
+  verticalMiss=(Math.random()-.5)*.08;
+
+ }
 
  const target=new THREE.Vector3(horizontalMiss,3.58+verticalMiss,-10.15);
 
@@ -686,15 +746,17 @@ function shootBall(power){
 
  ballVelocity.y+=4.9*flightTime;
 
- if(!host&&peerConnection&&peerConnection.open){
+ // Save the result for the scoring check.
 
-  sendToHost({type:'shot',power});
+ pendingShotMade=made;
 
- }
+ if(!host&&peerConnection&&peerConnection.open)sendToHost({type:'shot',power});
 
 }
 
 /* ONLINE ROOM PROTOTYPE */
+
+let pendingShotMade=true;
 
 let peer=null,host=false,roomCode='',connections=new Map(),playing=false,playerId='',peerConnection=null;
 
@@ -702,13 +764,7 @@ function randomCode(){return Math.random().toString(36).substring(2,8).toUpperCa
 
 function sendToHost(data){if(!host&&peerConnection&&peerConnection.open)peerConnection.send(data);}
 
-function broadcast(data){
-
- if(!host)return;
-
- for(const conn of connections.values())if(conn.open)conn.send(data);
-
-}
+function broadcast(data){if(host)for(const conn of connections.values())if(conn.open)conn.send(data);}
 
 function updateRoomMessage(message){document.querySelector('#roomMessage').textContent=message;}
 
@@ -762,9 +818,7 @@ document.querySelector('#createRoom').addEventListener('click',()=>{
 
  if(peer)peer.destroy();
 
- roomCode=randomCode();host=true;
-
- peer=new Peer('minihoops-'+roomCode);
+ roomCode=randomCode();host=true;peer=new Peer('minihoops-'+roomCode);
 
  peer.on('open',id=>{
 
@@ -794,9 +848,7 @@ document.querySelector('#copyCode').addEventListener('click',async()=>{
 
 document.querySelector('#joinRoom').addEventListener('click',()=>{
 
- const field=document.querySelector('#roomCode');
-
- field.classList.remove('hidden');
+ const field=document.querySelector('#roomCode');field.classList.remove('hidden');
 
  const code=field.value.trim().toUpperCase();
 
@@ -804,9 +856,7 @@ document.querySelector('#joinRoom').addEventListener('click',()=>{
 
  if(!window.Peer){updateRoomMessage('PeerJS did not load. Check your internet connection.');return;}
 
- if(peer)peer.destroy();
-
- host=false;peer=new Peer();
+ if(peer)peer.destroy();host=false;peer=new Peer();
 
  peer.on('open',id=>{
 
@@ -846,15 +896,13 @@ document.querySelector('#joinRoom').addEventListener('click',()=>{
 
 });
 
-/* START AND MENU */
+/* START */
 
 document.querySelector('#practice').addEventListener('click',startGame);
 
 function startGame(){
 
- playing=true;
-
- document.querySelector('#menu').classList.add('hidden');
+ playing=true;document.querySelector('#menu').classList.add('hidden');
 
  document.querySelector('#status').textContent=host?'HOST ROOM: '+roomCode:peerConnection?'PRIVATE ROOM':'PRACTICE PARK';
 
@@ -894,9 +942,7 @@ window.addEventListener('keyup',event=>{
 
 window.addEventListener('blur',()=>{
 
- keys.Space=false;
-
- if(charging)finishCharge();
+ keys.Space=false;if(charging)finishCharge();
 
 });
 
@@ -956,17 +1002,13 @@ function moveStick(event){
 
 }
 
-function releaseStick(){
-
- stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';
-
-}
+function releaseStick(){stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';}
 
 stick.addEventListener('pointerup',releaseStick);
 
 stick.addEventListener('pointercancel',releaseStick);
 
-/* PHYSICS AND ANIMATION */
+/* PHYSICS */
 
 const clock=new THREE.Clock();
 
@@ -1014,7 +1056,9 @@ function update(delta){
 
    if(crossedHoop&&ballVelocity.z<0&&ballVelocity.y<0&&
 
-      Math.abs(ball.position.x)<.37&&ball.position.y<3.72&&ball.position.y>3.15&&scoreCooldown<=0){
+      Math.abs(ball.position.x)<.37&&ball.position.y<3.72&&ball.position.y>3.15&&
+
+      scoreCooldown<=0&&pendingShotMade){
 
     score+=2;updateScores();scoreCooldown=1.2;
 
@@ -1032,9 +1076,7 @@ function update(delta){
 
     if(ball.position.y<.24&&Math.abs(ballVelocity.y)<1.3){
 
-     resetTimer+=delta;
-
-     if(resetTimer>1.2)resetBall();
+     resetTimer+=delta;if(resetTimer>1.2)resetBall();
 
     }else resetTimer=0;
 
@@ -1044,15 +1086,9 @@ function update(delta){
 
   }
 
-  if(host){
+  if(host)broadcast({type:'player',id:playerId,x:player.position.x,z:player.position.z});
 
-   broadcast({type:'player',id:playerId,x:player.position.x,z:player.position.z});
-
-  }else if(peerConnection&&peerConnection.open){
-
-   sendToHost({type:'position',x:player.position.x,z:player.position.z});
-
-  }
+  else if(peerConnection&&peerConnection.open)sendToHost({type:'position',x:player.position.x,z:player.position.z});
 
   for(const p of remotePlayers.values()){
 
