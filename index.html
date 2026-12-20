@@ -60,6 +60,14 @@ button{cursor:pointer;touch-action:manipulation}
 
 #toast.show{opacity:1}
 
+#toast.perfect{color:#d7ff43}
+
+#toast.good{color:#baff91}
+
+#toast.early{color:#ffdf45}
+
+#toast.veryearly{color:#ff5757}
+
 #menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(110deg,#071018ed,#07101899);overflow:auto}
 
 .card{width:min(540px,100%);max-height:95vh;overflow:auto;padding:27px;border-radius:22px;border:1px solid #ffffff28;background:linear-gradient(145deg,#17242eef,#09121af5);box-shadow:0 25px 90px #0009}
@@ -92,101 +100,17 @@ h1 span{color:var(--lime)}
 
 .hidden{display:none!important}
 
-/* VERTICAL SHOT METER */
+/* SHOT METER */
 
-#meterBox{
-
- position:fixed;
-
- z-index:3;
-
- bottom:145px;
-
- left:50%;
-
- transform:translateX(-50%);
-
- width:105px;
-
- background:#101820ed;
-
- border:1px solid #ffffff45;
-
- border-radius:13px;
-
- padding:12px 10px;
-
- text-align:center;
-
- pointer-events:none;
-
- display:none;
-
- box-shadow:0 8px 25px #0008;
-
-}
+#meterBox{position:fixed;z-index:3;bottom:145px;left:50%;transform:translateX(-50%);width:105px;background:#101820ed;border:1px solid #ffffff45;border-radius:13px;padding:12px 10px;text-align:center;pointer-events:none;display:none;box-shadow:0 8px 25px #0008}
 
 #meterBox.visible{display:flex;flex-direction:column;align-items:center}
 
 #meterTitle{font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:9px;white-space:nowrap}
 
-#meter{
+#meter{position:relative;width:29px;height:180px;border-radius:5px;overflow:hidden;background:#27323a;border:2px solid #111820;box-shadow:0 0 0 1px #ffffff80,0 3px 8px #0008}
 
- position:relative;
-
- width:27px;
-
- height:170px;
-
- border-radius:5px;
-
- overflow:hidden;
-
- background:#27323a;
-
- border:2px solid #111820;
-
- box-shadow:0 0 0 1px #ffffff80,0 3px 8px #0008;
-
-}
-
-#perfectZone{
-
- position:absolute;
-
- top:0;
-
- left:0;
-
- width:100%;
-
- height:10%;
-
- background:#27e75a;
-
- box-shadow:0 0 12px #27ff65;
-
- z-index:2;
-
-}
-
-#meterFill{
-
- position:absolute;
-
- left:0;
-
- bottom:0;
-
- width:100%;
-
- height:0%;
-
- background:linear-gradient(to top,#d5a51c,#ffdf32);
-
- z-index:1;
-
-}
+#meterFill{position:absolute;left:0;bottom:0;width:100%;height:0%;background:linear-gradient(to top,#ff3030 0%,#ff3030 18%,#ffd52e 52%,#b7ff4a 82%,#20e85b 100%);background-size:100% 180px;background-position:bottom;z-index:1}
 
 #meterHint{margin-top:9px;color:#d7ff43;font-size:8px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
 
@@ -230,11 +154,7 @@ h1 span{color:var(--lime)}
 
 <div id="hud">
 
- <div class="topbar">
-
-  <div><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
-
- </div>
+ <div class="topbar"><div><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div></div>
 
  <div id="scoreboard">
 
@@ -256,15 +176,9 @@ h1 span{color:var(--lime)}
 
 <div id="meterBox">
 
- <div id="meterTitle">RELEASE IN GREEN</div>
+ <div id="meterTitle">SHOT TIMING</div>
 
- <div id="meter">
-
-  <div id="perfectZone"></div>
-
-  <div id="meterFill"></div>
-
- </div>
+ <div id="meter"><div id="meterFill"></div></div>
 
  <div id="meterHint">HOLD · RELEASE</div>
 
@@ -370,13 +284,9 @@ sun.castShadow=true;
 
 sun.shadow.mapSize.set(1024,1024);
 
-sun.shadow.camera.left=-25;
+sun.shadow.camera.left=-25;sun.shadow.camera.right=25;
 
-sun.shadow.camera.right=25;
-
-sun.shadow.camera.top=25;
-
-sun.shadow.camera.bottom=-25;
+sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;
 
 scene.add(sun);
 
@@ -386,15 +296,7 @@ function addBox(w,h,d,mat,x,y,z){
 
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
 
- mesh.position.set(x,y,z);
-
- mesh.castShadow=true;
-
- mesh.receiveShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -402,13 +304,7 @@ function addCylinder(radius,height,mat,x,y,z){
 
  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,height,20),mat);
 
- mesh.position.set(x,y,z);
-
- mesh.castShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -416,15 +312,7 @@ function addFloor(w,d,mat,x=0,z=0,y=0){
 
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);
 
- mesh.rotation.x=-Math.PI/2;
-
- mesh.position.set(x,y,z);
-
- mesh.receiveShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -434,19 +322,13 @@ function addLine(points,mat,radius=.035){
 
  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,60,radius,8,false),mat);
 
- scene.add(mesh);
-
- return mesh;
+ scene.add(mesh);return mesh;
 
 }
 
 /* COURT */
 
-const grass=material(0x65746b);
-
-const asphalt=material(0x303a40);
-
-const lines=material(0xf0ede4);
+const grass=material(0x65746b),asphalt=material(0x303a40),lines=material(0xf0ede4);
 
 addFloor(100,100,grass,0,0,-.12);
 
@@ -492,11 +374,7 @@ addBox(.8,.6,.04,material(0xf7f7ef),0,4.4,-10.79);
 
 const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,10,48),material(0xf07825));
 
-rim.rotation.x=Math.PI/2;
-
-rim.position.set(0,3.58,-10.15);
-
-scene.add(rim);
+rim.rotation.x=Math.PI/2;rim.position.set(0,3.58,-10.15);scene.add(rim);
 
 const netMat=material(0xe4e7e5);
 
@@ -504,13 +382,7 @@ for(let i=0;i<12;i++){
 
  const a=i/12*Math.PI*2;
 
- addLine([
-
-  [Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46],
-
-  [Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28]
-
- ],netMat,.012);
+ addLine([[Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46],[Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28]],netMat,.012);
 
 }
 
@@ -534,9 +406,7 @@ for(const y of [.5,1.2,1.9]){
 
 }
 
-const treeTrunk=material(0x76513b);
-
-const leaves=material(0x3f704a);
+const treeTrunk=material(0x76513b),leaves=material(0x3f704a);
 
 function tree(x,z){
 
@@ -544,31 +414,13 @@ function tree(x,z){
 
  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,1),leaves);
 
- crown.position.set(x,2.8,z);
-
- crown.castShadow=true;
-
- scene.add(crown);
+ crown.position.set(x,2.8,z);crown.castShadow=true;scene.add(crown);
 
 }
 
-tree(-13,-8);
+tree(-13,-8);tree(13,-7);tree(-13,9);tree(13,9);
 
-tree(13,-7);
-
-tree(-13,9);
-
-tree(13,9);
-
-const buildingMaterials=[
-
- material(0x52616a),
-
- material(0x46545c),
-
- material(0x6b6258)
-
-];
+const buildingMaterials=[material(0x52616a),material(0x46545c),material(0x6b6258)];
 
 for(let i=0;i<10;i++){
 
@@ -580,9 +432,7 @@ for(let i=0;i<10;i++){
 
 for(const [x,z] of [[-9,-12],[9,-12],[-9,12],[9,12]]){
 
- addCylinder(.09,6,steel,x,3,z);
-
- addBox(.7,.13,.3,steel,x,6,z);
+ addCylinder(.09,6,steel,x,3,z);addBox(.7,.13,.3,steel,x,6,z);
 
 }
 
@@ -592,45 +442,29 @@ function createPlayer(color){
 
  const group=new THREE.Group();
 
- const skin=material(0x98674b);
-
- const jersey=material(color);
-
- const shorts=material(0x202b36);
-
- const shoes=material(0xe8e8e3);
+ const skin=material(0x98674b),jersey=material(color),shorts=material(0x202b36),shoes=material(0xe8e8e3);
 
  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.43,.9,12),jersey);
 
- torso.position.y=1.45;
-
- group.add(torso);
+ torso.position.y=1.45;group.add(torso);
 
  const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);
 
- head.position.y=2.12;
-
- group.add(head);
+ head.position.y=2.12;group.add(head);
 
  const shortMesh=new THREE.Mesh(new THREE.CylinderGeometry(.4,.35,.42,12),shorts);
 
- shortMesh.position.y=.8;
-
- group.add(shortMesh);
+ shortMesh.position.y=.8;group.add(shortMesh);
 
  for(const x of [-.2,.2]){
 
   const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.48,.2),skin);
 
-  leg.position.set(x,.45,0);
-
-  group.add(leg);
+  leg.position.set(x,.45,0);group.add(leg);
 
   const shoe=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.38),shoes);
 
-  shoe.position.set(x,.13,-.04);
-
-  group.add(shoe);
+  shoe.position.set(x,.13,-.04);group.add(shoe);
 
  }
 
@@ -638,29 +472,13 @@ function createPlayer(color){
 
   const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),skin);
 
-  arm.position.set(x,1.45,0);
-
-  arm.rotation.z=x<0?-.2:.2;
-
-  group.add(arm);
+  arm.position.set(x,1.45,0);arm.rotation.z=x<0?-.2:.2;group.add(arm);
 
  }
 
- group.traverse(o=>{
+ group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 
-  if(o.isMesh){
-
-   o.castShadow=true;
-
-   o.receiveShadow=true;
-
-  }
-
- });
-
- scene.add(group);
-
- return group;
+ scene.add(group);return group;
 
 }
 
@@ -694,59 +512,29 @@ function setMode(n){
 
  mode=n;
 
- document.querySelectorAll('.mode').forEach(b=>{
-
-  b.classList.toggle('active',Number(b.dataset.mode)===n);
-
- });
+ document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',Number(b.dataset.mode)===n));
 
  document.querySelector('#modeLabel').textContent=`PARK RUN · ${n}v${n}`;
 
 }
 
-document.querySelectorAll('.mode').forEach(b=>{
-
- b.addEventListener('click',()=>setMode(Number(b.dataset.mode)));
-
-});
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(Number(b.dataset.mode))));
 
 /* BALL */
 
-const ball=new THREE.Mesh(
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,24,20),material(0xd96c28,.8));
 
- new THREE.SphereGeometry(.22,24,20),
-
- material(0xd96c28,.8)
-
-);
-
-ball.castShadow=true;
-
-scene.add(ball);
+ball.castShadow=true;scene.add(ball);
 
 const ballVelocity=new THREE.Vector3();
 
-let ballHeld=true;
+let ballHeld=true,ballFlying=false,score=0,opponentScore=0;
 
-let ballFlying=false;
-
-let score=0;
-
-let opponentScore=0;
-
-let previousBallZ=0;
-
-let scoreCooldown=0;
-
-let resetTimer=0;
+let previousBallZ=0,scoreCooldown=0,resetTimer=0;
 
 function resetBall(){
 
- ballHeld=true;
-
- ballFlying=false;
-
- resetTimer=0;
+ ballHeld=true;ballFlying=false;resetTimer=0;
 
  ballVelocity.set(0,0,0);
 
@@ -756,13 +544,17 @@ function resetBall(){
 
 }
 
-function toast(message){
+function toast(message,type=''){
 
  const el=document.querySelector('#toast');
 
  el.textContent=message;
 
+ el.className='';
+
  el.classList.add('show');
+
+ if(type)el.classList.add(type);
 
  clearTimeout(toast.timer);
 
@@ -778,7 +570,7 @@ function updateScores(){
 
 }
 
-/* CONTINUOUS VERTICAL SHOT METER */
+/* CONTINUOUS UP-AND-DOWN METER */
 
 const meterBox=document.querySelector('#meterBox');
 
@@ -786,19 +578,9 @@ const meterFill=document.querySelector('#meterFill');
 
 const meterHint=document.querySelector('#meterHint');
 
-let charging=false;
-
-let chargeStart=0;
-
-let chargeValue=0;
-
-/* Faster cycle: 1.4 seconds for a full up-and-down movement. */
+let charging=false,chargeStart=0,chargeValue=0;
 
 const meterCycleDuration=1400;
-
-/* Green target zone at the very top. */
-
-const perfectStart=.90;
 
 function startCharge(){
 
@@ -814,7 +596,7 @@ function startCharge(){
 
  meterBox.classList.add('visible');
 
- meterHint.textContent='HOLD · RELEASE IN GREEN';
+ meterHint.textContent='HOLD · RELEASE';
 
 }
 
@@ -826,25 +608,19 @@ function updateMeter(){
 
  const cycle=(elapsed%meterCycleDuration)/meterCycleDuration;
 
- // Triangle wave: bottom → top → bottom → repeat.
+ // The bar travels all the way up and all the way back down.
 
- chargeValue=cycle<.5
-
-  ? cycle*2
-
-  : 2-cycle*2;
+ chargeValue=cycle<.5?cycle*2:2-cycle*2;
 
  meterFill.style.height=`${chargeValue*100}%`;
 
- if(chargeValue>=perfectStart){
+ if(chargeValue>=.92)meterHint.textContent='PERFECT!';
 
-  meterHint.textContent='PERFECT ZONE!';
+ else if(chargeValue>=.65)meterHint.textContent='GOOD!';
 
- }else{
+ else if(chargeValue>=.35)meterHint.textContent='EARLY';
 
-  meterHint.textContent='HOLD · RELEASE IN GREEN';
-
- }
+ else meterHint.textContent='VERY EARLY';
 
 }
 
@@ -870,17 +646,37 @@ function shootBall(power){
 
  ballFlying=true;
 
- const perfect=power>=perfectStart;
+ let accuracy,label,type;
 
- const distance=Math.abs(power-.96);
+ if(power>=.92){
 
- const accuracy=Math.max(0,1-distance/.5);
+  accuracy=1;label='PERFECT!';type='perfect';
 
- const missAmount=(1-accuracy)*2.6;
+ }else if(power>=.65){
 
- const horizontalMiss=(Math.random()-.5)*missAmount;
+  accuracy=.85;label='GOOD!';type='good';
 
- const target=new THREE.Vector3(horizontalMiss,3.58,-10.15);
+ }else if(power>=.35){
+
+  accuracy=.55;label='EARLY!';type='early';
+
+ }else{
+
+  accuracy=.25;label='VERY EARLY!';type='veryearly';
+
+ }
+
+ toast(label,type);
+
+ // Keep imperfect attempts close to the hoop so they can reach the rim.
+
+ const missLimit=power>=.92?.03:power>=.65?.12:power>=.35?.24:.34;
+
+ const horizontalMiss=(Math.random()-.5)*2*missLimit;
+
+ const verticalMiss=(Math.random()-.5)*missLimit*.35;
+
+ const target=new THREE.Vector3(horizontalMiss,3.58+verticalMiss,-10.15);
 
  const direction=target.clone().sub(ball.position);
 
@@ -889,14 +685,6 @@ function shootBall(power){
  ballVelocity.copy(direction).multiplyScalar(1/flightTime);
 
  ballVelocity.y+=4.9*flightTime;
-
- ballVelocity.multiplyScalar(.8+accuracy*.2);
-
- if(perfect)toast('PERFECT RELEASE!');
-
- else if(accuracy>.78)toast('GOOD RELEASE!');
-
- else toast('MISS!');
 
  if(!host&&peerConnection&&peerConnection.open){
 
@@ -908,49 +696,21 @@ function shootBall(power){
 
 /* ONLINE ROOM PROTOTYPE */
 
-let peer=null;
+let peer=null,host=false,roomCode='',connections=new Map(),playing=false,playerId='',peerConnection=null;
 
-let host=false;
+function randomCode(){return Math.random().toString(36).substring(2,8).toUpperCase();}
 
-let roomCode='';
-
-let connections=new Map();
-
-let playing=false;
-
-let playerId='';
-
-let peerConnection=null;
-
-function randomCode(){
-
- return Math.random().toString(36).substring(2,8).toUpperCase();
-
-}
-
-function sendToHost(data){
-
- if(!host&&peerConnection&&peerConnection.open)peerConnection.send(data);
-
-}
+function sendToHost(data){if(!host&&peerConnection&&peerConnection.open)peerConnection.send(data);}
 
 function broadcast(data){
 
  if(!host)return;
 
- for(const conn of connections.values()){
-
-  if(conn.open)conn.send(data);
-
- }
+ for(const conn of connections.values())if(conn.open)conn.send(data);
 
 }
 
-function updateRoomMessage(message){
-
- document.querySelector('#roomMessage').textContent=message;
-
-}
+function updateRoomMessage(message){document.querySelector('#roomMessage').textContent=message;}
 
 function setupConnection(conn){
 
@@ -978,11 +738,7 @@ function setupConnection(conn){
 
   }
 
-  if(data.type==='shot'){
-
-   broadcast({type:'shot',id:conn.peer,power:data.power});
-
-  }
+  if(data.type==='shot')broadcast({type:'shot',id:conn.peer,power:data.power});
 
  });
 
@@ -992,13 +748,7 @@ function setupConnection(conn){
 
   const p=remotePlayers.get(conn.peer);
 
-  if(p){
-
-   scene.remove(p.mesh);
-
-   remotePlayers.delete(conn.peer);
-
-  }
+  if(p){scene.remove(p.mesh);remotePlayers.delete(conn.peer);}
 
   updateRoomMessage('PLAYER LEFT');
 
@@ -1008,19 +758,11 @@ function setupConnection(conn){
 
 document.querySelector('#createRoom').addEventListener('click',()=>{
 
- if(!window.Peer){
-
-  updateRoomMessage('PeerJS did not load. Check your internet connection.');
-
-  return;
-
- }
+ if(!window.Peer){updateRoomMessage('PeerJS did not load. Check your internet connection.');return;}
 
  if(peer)peer.destroy();
 
- roomCode=randomCode();
-
- host=true;
+ roomCode=randomCode();host=true;
 
  peer=new Peer('minihoops-'+roomCode);
 
@@ -1044,17 +786,9 @@ document.querySelector('#createRoom').addEventListener('click',()=>{
 
 document.querySelector('#copyCode').addEventListener('click',async()=>{
 
- try{
+ try{await navigator.clipboard.writeText(roomCode);updateRoomMessage('ROOM CODE COPIED: '+roomCode);}
 
-  await navigator.clipboard.writeText(roomCode);
-
-  updateRoomMessage('ROOM CODE COPIED: '+roomCode);
-
- }catch{
-
-  updateRoomMessage('Your room code is: '+roomCode);
-
- }
+ catch{updateRoomMessage('Your room code is: '+roomCode);}
 
 });
 
@@ -1066,33 +800,17 @@ document.querySelector('#joinRoom').addEventListener('click',()=>{
 
  const code=field.value.trim().toUpperCase();
 
- if(code.length!==6){
+ if(code.length!==6){updateRoomMessage('Enter the six-character room code first.');return;}
 
-  updateRoomMessage('Enter the six-character room code first.');
-
-  return;
-
- }
-
- if(!window.Peer){
-
-  updateRoomMessage('PeerJS did not load. Check your internet connection.');
-
-  return;
-
- }
+ if(!window.Peer){updateRoomMessage('PeerJS did not load. Check your internet connection.');return;}
 
  if(peer)peer.destroy();
 
- host=false;
-
- peer=new Peer();
+ host=false;peer=new Peer();
 
  peer.on('open',id=>{
 
-  playerId=id;
-
-  peerConnection=peer.connect('minihoops-'+code,{reliable:true});
+  playerId=id;peerConnection=peer.connect('minihoops-'+code,{reliable:true});
 
   peerConnection.on('open',()=>{
 
@@ -1112,33 +830,17 @@ document.querySelector('#joinRoom').addEventListener('click',()=>{
 
     let p=remotePlayers.get(data.id);
 
-    if(!p){
+    if(!p){addRemotePlayer(data.id);p=remotePlayers.get(data.id);}
 
-     addRemotePlayer(data.id);
-
-     p=remotePlayers.get(data.id);
-
-    }
-
-    p.x=data.x;
-
-    p.z=data.z;
+    p.x=data.x;p.z=data.z;
 
    }
 
   });
 
-  peerConnection.on('error',()=>{
+  peerConnection.on('error',()=>updateRoomMessage('Connection failed. Check the room code.'));
 
-   updateRoomMessage('Connection failed. Check the room code.');
-
-  });
-
-  peerConnection.on('close',()=>{
-
-   updateRoomMessage('Disconnected from the room.');
-
-  });
+  peerConnection.on('close',()=>updateRoomMessage('Disconnected from the room.'));
 
  });
 
@@ -1154,25 +856,15 @@ function startGame(){
 
  document.querySelector('#menu').classList.add('hidden');
 
- document.querySelector('#status').textContent=
+ document.querySelector('#status').textContent=host?'HOST ROOM: '+roomCode:peerConnection?'PRIVATE ROOM':'PRACTICE PARK';
 
-  host?'HOST ROOM: '+roomCode:
-
-  peerConnection?'PRIVATE ROOM':'PRACTICE PARK';
-
- resetBall();
-
- toast('WELCOME TO THE PARK!');
+ resetBall();toast('WELCOME TO THE PARK!');
 
 }
 
 document.querySelector('#pause').addEventListener('click',()=>{
 
- playing=false;
-
- charging=false;
-
- meterBox.classList.remove('visible');
+ playing=false;charging=false;meterBox.classList.remove('visible');
 
  document.querySelector('#menu').classList.remove('hidden');
 
@@ -1186,13 +878,7 @@ window.addEventListener('keydown',event=>{
 
  keys[event.code]=true;
 
- if(event.code==='Space'){
-
-  event.preventDefault();
-
-  startCharge();
-
- }
+ if(event.code==='Space'){event.preventDefault();startCharge();}
 
  if(event.code==='KeyE')passBall();
 
@@ -1218,41 +904,21 @@ const shootButton=document.querySelector('#shoot');
 
 shootButton.addEventListener('pointerdown',event=>{
 
- event.preventDefault();
-
- shootButton.setPointerCapture(event.pointerId);
-
- startCharge();
+ event.preventDefault();shootButton.setPointerCapture(event.pointerId);startCharge();
 
 });
 
-shootButton.addEventListener('pointerup',event=>{
-
- event.preventDefault();
-
- finishCharge();
-
-});
+shootButton.addEventListener('pointerup',event=>{event.preventDefault();finishCharge();});
 
 shootButton.addEventListener('pointercancel',finishCharge);
 
-shootButton.addEventListener('lostpointercapture',()=>{
-
- if(charging)finishCharge();
-
-});
+shootButton.addEventListener('lostpointercapture',()=>{if(charging)finishCharge();});
 
 function passBall(){
 
  if(!playing)return;
 
- if(mode===1){
-
-  toast('NO TEAMMATE IN 1v1');
-
-  return;
-
- }
+ if(mode===1){toast('NO TEAMMATE IN 1v1');return;}
 
  toast('PASS!');
 
@@ -1262,59 +928,29 @@ document.querySelector('#pass').addEventListener('pointerdown',passBall);
 
 /* JOYSTICK */
 
-const stick=document.querySelector('#stick');
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
 
-const knob=document.querySelector('#knob');
-
-let stickPointer=null;
-
-let mobileX=0;
-
-let mobileZ=0;
+let stickPointer=null,mobileX=0,mobileZ=0;
 
 stick.addEventListener('pointerdown',event=>{
 
- stickPointer=event.pointerId;
-
- stick.setPointerCapture(event.pointerId);
-
- moveStick(event);
+ stickPointer=event.pointerId;stick.setPointerCapture(event.pointerId);moveStick(event);
 
 });
 
-stick.addEventListener('pointermove',event=>{
-
- if(event.pointerId===stickPointer)moveStick(event);
-
-});
+stick.addEventListener('pointermove',event=>{if(event.pointerId===stickPointer)moveStick(event);});
 
 function moveStick(event){
 
- const r=stick.getBoundingClientRect();
+ const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
 
- const cx=r.left+r.width/2;
+ let dx=event.clientX-cx,dy=event.clientY-cy;
 
- const cy=r.top+r.height/2;
+ const length=Math.hypot(dx,dy),max=36;
 
- let dx=event.clientX-cx;
+ if(length>max){dx=dx/length*max;dy=dy/length*max;}
 
- let dy=event.clientY-cy;
-
- const length=Math.hypot(dx,dy);
-
- const max=36;
-
- if(length>max){
-
-  dx=dx/length*max;
-
-  dy=dy/length*max;
-
- }
-
- mobileX=dx/max;
-
- mobileZ=dy/max;
+ mobileX=dx/max;mobileZ=dy/max;
 
  knob.style.transform=`translate(${dx}px,${dy}px)`;
 
@@ -1322,13 +958,7 @@ function moveStick(event){
 
 function releaseStick(){
 
- stickPointer=null;
-
- mobileX=0;
-
- mobileZ=0;
-
- knob.style.transform='';
+ stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';
 
 }
 
@@ -1350,51 +980,25 @@ function update(delta){
 
  if(playing){
 
-  let x=(keys.KeyD||keys.ArrowRight?1:0)-
+  let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
 
-        (keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
-
-  let z=(keys.KeyS||keys.ArrowDown?1:0)-
-
-        (keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
+  let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
 
   const length=Math.hypot(x,z);
 
-  if(length>1){
-
-   x/=length;
-
-   z/=length;
-
-  }
+  if(length>1){x/=length;z/=length;}
 
   const speed=keys.ShiftLeft||keys.ShiftRight?7.2:5;
 
-  player.position.x=THREE.MathUtils.clamp(
+  player.position.x=THREE.MathUtils.clamp(player.position.x+x*speed*delta,-6.3,6.3);
 
-   player.position.x+x*speed*delta,-6.3,6.3
-
-  );
-
-  player.position.z=THREE.MathUtils.clamp(
-
-   player.position.z+z*speed*delta,-9.5,10.2
-
-  );
+  player.position.z=THREE.MathUtils.clamp(player.position.z+z*speed*delta,-9.5,10.2);
 
   if(length>.1)player.rotation.y=Math.atan2(x,-z);
 
   if(ballHeld){
 
-   ball.position.set(
-
-    player.position.x+.32,
-
-    1.05+Math.abs(Math.sin(elapsed*8))*.17,
-
-    player.position.z-.3
-
-   );
+   ball.position.set(player.position.x+.32,1.05+Math.abs(Math.sin(elapsed*8))*.17,player.position.z-.3);
 
   }else if(ballFlying){
 
@@ -1404,41 +1008,23 @@ function update(delta){
 
    ball.position.addScaledVector(ballVelocity,delta);
 
-   ball.rotation.x+=delta*7;
-
-   ball.rotation.z+=delta*5;
+   ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
 
    const crossedHoop=previousBallZ>-10.15&&ball.position.z<=-10.15;
 
    if(crossedHoop&&ballVelocity.z<0&&ballVelocity.y<0&&
 
-      Math.abs(ball.position.x)<.37&&
+      Math.abs(ball.position.x)<.37&&ball.position.y<3.72&&ball.position.y>3.15&&scoreCooldown<=0){
 
-      ball.position.y<3.72&&ball.position.y>3.15&&
+    score+=2;updateScores();scoreCooldown=1.2;
 
-      scoreCooldown<=0){
-
-    score+=2;
-
-    updateScores();
-
-    scoreCooldown=1.2;
-
-    toast('BUCKET! +2');
-
-    resetBall();
+    toast('BUCKET! +2');resetBall();
 
    }else{
 
     if(ball.position.y<.23&&ball.position.z>-10.1){
 
-     ball.position.y=.23;
-
-     ballVelocity.y*=-.55;
-
-     ballVelocity.x*=.8;
-
-     ballVelocity.z*=.8;
+     ball.position.y=.23;ballVelocity.y*=-.55;ballVelocity.x*=.8;ballVelocity.z*=.8;
 
      if(Math.abs(ballVelocity.y)<1.3)ballVelocity.y=0;
 
@@ -1450,17 +1036,9 @@ function update(delta){
 
      if(resetTimer>1.2)resetBall();
 
-    }else{
+    }else resetTimer=0;
 
-     resetTimer=0;
-
-    }
-
-    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20){
-
-     resetBall();
-
-    }
+    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)resetBall();
 
    }
 
@@ -1488,13 +1066,7 @@ function update(delta){
 
  if(scoreCooldown>0)scoreCooldown-=delta;
 
- camera.position.lerp(
-
-  new THREE.Vector3(player.position.x*.4,14.5,22+player.position.z*.2),
-
-  delta*2.5
-
- );
+ camera.position.lerp(new THREE.Vector3(player.position.x*.4,14.5,22+player.position.z*.2),delta*2.5);
 
  camera.lookAt(player.position.x*.2,0,player.position.z*.2-1);
 
@@ -1506,21 +1078,15 @@ function animate(){
 
  const delta=Math.min(clock.getDelta(),.035);
 
- update(delta);
-
- renderer.render(scene,camera);
+ update(delta);renderer.render(scene,camera);
 
 }
 
-resetBall();
-
-animate();
+resetBall();animate();
 
 window.addEventListener('resize',()=>{
 
- camera.aspect=innerWidth/innerHeight;
-
- camera.updateProjectionMatrix();
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
 
  renderer.setSize(innerWidth,innerHeight);
 
