@@ -56,7 +56,37 @@ button{cursor:pointer;touch-action:manipulation}
 
 #pause{pointer-events:auto;position:absolute;top:15px;right:18px;background:#101820dd;border:1px solid #ffffff30;color:white;border-radius:9px;padding:9px 12px;font-weight:800;font-size:10px}
 
-#toast{position:absolute;top:145px;left:50%;transform:translateX(-50%);background:#101820ed;border:1px solid #ffffff30;border-radius:10px;padding:10px 16px;font-size:12px;font-weight:900;opacity:0;transition:.2s;white-space:nowrap}
+#toast{
+
+ position:absolute;
+
+ top:52%;
+
+ left:50%;
+
+ transform:translate(-50%,-50%);
+
+ background:#101820ed;
+
+ border:1px solid #ffffff30;
+
+ border-radius:10px;
+
+ padding:10px 16px;
+
+ font-size:15px;
+
+ font-weight:900;
+
+ opacity:0;
+
+ transition:.2s;
+
+ white-space:nowrap;
+
+ text-shadow:0 2px 8px #000;
+
+}
 
 #toast.show{opacity:1}
 
@@ -99,8 +129,6 @@ h1 span{color:var(--lime)}
 .input{width:100%;border:1px solid #ffffff35;background:#08121b;color:white;padding:14px;border-radius:9px;font-size:16px;letter-spacing:3px;outline:none}
 
 .hidden{display:none!important}
-
-/* SHOT METER */
 
 #meterBox{position:fixed;z-index:3;bottom:145px;left:50%;transform:translateX(-50%);width:105px;background:#101820ed;border:1px solid #ffffff45;border-radius:13px;padding:12px 10px;text-align:center;pointer-events:none;display:none;box-shadow:0 8px 25px #0008}
 
@@ -314,7 +342,7 @@ function addFloor(w,d,mat,x=0,z=0,y=0){
 
 }
 
-/* COURT - STRAIGHT BOUNDARIES AND CLEAN MARKINGS */
+/* COURT */
 
 const grass=material(0x65746b),asphalt=material(0x303a40);
 
@@ -326,19 +354,11 @@ addFloor(100,100,grass,0,0,-.12);
 
 addFloor(20,28,asphalt,0,0,0);
 
-// Draw markings as thin rectangular strips, not tubes.
-
 function courtStrip(x,z,w,d,y=.025){
 
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),courtLine);
 
- mesh.position.set(x,y,z);
-
- mesh.receiveShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -364,8 +384,6 @@ function courtArc(radius,start,end,zCenter,y=.045){
 
 }
 
-// Court outside boundary.
-
 courtStrip(0,-11,14,.09);
 
 courtStrip(0,11,14,.09);
@@ -374,11 +392,7 @@ courtStrip(-7,0,.09,22);
 
 courtStrip(7,0,.09,22);
 
-// Half-court center line.
-
 courtStrip(0,0,14,.07);
-
-// Painted key, straight and rectangular.
 
 addFloor(4.8,5.2,courtPaint,0,-8.3,.018);
 
@@ -390,19 +404,13 @@ courtStrip(2.45,-8.3,.07,5.2,.055);
 
 courtStrip(0,-5.7,4.9,.07,.055);
 
-// Free throw circle, smooth and symmetrical.
-
 courtArc(2.4,Math.PI,Math.PI*2,-5.7,.06);
-
-// Three-point line: straight side sections and a smooth front arc.
 
 courtStrip(-6.4,-4.7,.07,12.6,.055);
 
 courtStrip(6.4,-4.7,.07,12.6,.055);
 
 courtArc(6.4,Math.PI,Math.PI*2,-10.7,.06);
-
-// Hoop restricted area / backboard markings.
 
 courtStrip(0,-10.35,2.1,.055,.06);
 
@@ -590,9 +598,13 @@ let ballHeld=true,ballFlying=false,score=0,opponentScore=0;
 
 let previousBallZ=0,scoreCooldown=0,resetTimer=0;
 
+let pendingShotMade=true;
+
+let rimTouched=false;
+
 function resetBall(){
 
- ballHeld=true;ballFlying=false;resetTimer=0;
+ ballHeld=true;ballFlying=false;resetTimer=0;rimTouched=false;
 
  ballVelocity.set(0,0,0);
 
@@ -684,6 +696,8 @@ function finishCharge(){
 
 }
 
+/* SHOT LOGIC */
+
 function shootBall(power){
 
  if(!ballHeld)return;
@@ -710,13 +724,21 @@ function shootBall(power){
 
  }
 
+ // Distance penalty starts beyond 9 units and grows with distance.
+
+ const distance=Math.hypot(player.position.x,player.position.z+10.15);
+
+ const distancePenalty=THREE.MathUtils.clamp((distance-9)/18,0,.75);
+
+ probability*=1-distancePenalty;
+
  toast(label,type);
 
- // Random make roll, with guaranteed make on perfect timing.
+ const made=Math.random()<probability;
 
- const made=probability===1||Math.random()<probability;
+ // A good miss is deliberately aimed close enough to the rim
 
- // Aim toward the hoop, with small realistic variation for imperfect releases.
+ // to make contact. Other misses can be farther off-center.
 
  let horizontalMiss=0;
 
@@ -724,15 +746,19 @@ function shootBall(power){
 
  if(!made){
 
-  horizontalMiss=(Math.random()<.5?-1:1)*(.65+Math.random()*.8);
+  if(type==='good'){
 
-  verticalMiss=(Math.random()-.5)*.3;
+   horizontalMiss=(Math.random()<.5?-1:1)*(.24+Math.random()*.16);
 
- }else if(probability<1){
+   verticalMiss=(Math.random()-.5)*.08;
 
-  horizontalMiss=(Math.random()-.5)*.12;
+  }else{
 
-  verticalMiss=(Math.random()-.5)*.08;
+   horizontalMiss=(Math.random()<.5?-1:1)*(.5+Math.random()*.55);
+
+   verticalMiss=(Math.random()-.5)*.28;
+
+  }
 
  }
 
@@ -746,17 +772,15 @@ function shootBall(power){
 
  ballVelocity.y+=4.9*flightTime;
 
- // Save the result for the scoring check.
-
  pendingShotMade=made;
+
+ rimTouched=false;
 
  if(!host&&peerConnection&&peerConnection.open)sendToHost({type:'shot',power});
 
 }
 
 /* ONLINE ROOM PROTOTYPE */
-
-let pendingShotMade=true;
 
 let peer=null,host=false,roomCode='',connections=new Map(),playing=false,playerId='',peerConnection=null;
 
@@ -1052,6 +1076,44 @@ function update(delta){
 
    ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
 
+   // Approximate collision against the circular rim.
+
+   // The ball is pushed away when it contacts the metal ring.
+
+   const dx=ball.position.x;
+
+   const dz=ball.position.z+10.15;
+
+   const radial=Math.sqrt(dx*dx+dz*dz);
+
+   const rimDistance=Math.sqrt(
+
+    Math.pow(radial-.48,2)+
+
+    Math.pow(ball.position.y-3.58,2)
+
+   );
+
+   if(!rimTouched&&rimDistance<.265){
+
+    rimTouched=true;
+
+    const nx=radial>.001?dx/radial:1;
+
+    const nz=radial>.001?dz/radial:0;
+
+    ballVelocity.x+=nx*2.2;
+
+    ballVelocity.z+=nz*2.2;
+
+    ballVelocity.y=Math.max(ballVelocity.y,1.1);
+
+   }
+
+   // Score only if the shot was successful and the ball
+
+   // passes down through the hoop opening.
+
    const crossedHoop=previousBallZ>-10.15&&ball.position.z<=-10.15;
 
    if(crossedHoop&&ballVelocity.z<0&&ballVelocity.y<0&&
@@ -1065,6 +1127,8 @@ function update(delta){
     toast('BUCKET! +2');resetBall();
 
    }else{
+
+    // Ground bounce.
 
     if(ball.position.y<.23&&ball.position.z>-10.1){
 
