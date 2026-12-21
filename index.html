@@ -100,9 +100,53 @@ h1 span{color:var(--lime)}
 
 .hidden{display:none!important}
 
-#meterBox{position:fixed;z-index:3;bottom:145px;left:50%;transform:translateX(-50%);width:105px;background:#101820ed;border:1px solid #ffffff45;border-radius:13px;padding:12px 10px;text-align:center;pointer-events:none;display:none;box-shadow:0 8px 25px #0008}
+/* SHOOTING METER — RIGHT SIDE */
 
-#meterBox.visible{display:flex;flex-direction:column;align-items:center}
+#meterBox{
+
+ position:fixed;
+
+ z-index:3;
+
+ top:50%;
+
+ right:7%;
+
+ left:auto;
+
+ bottom:auto;
+
+ transform:translateY(-50%);
+
+ width:75px;
+
+ background:#101820ed;
+
+ border:1px solid #ffffff45;
+
+ border-radius:13px;
+
+ padding:12px 10px;
+
+ text-align:center;
+
+ pointer-events:none;
+
+ display:none;
+
+ box-shadow:0 8px 25px #0008;
+
+}
+
+#meterBox.visible{
+
+ display:flex;
+
+ flex-direction:column;
+
+ align-items:center;
+
+}
 
 #meterTitle{font-size:9px;font-weight:900;letter-spacing:1px;margin-bottom:9px;white-space:nowrap}
 
@@ -137,6 +181,10 @@ h1 span{color:var(--lime)}
  #status{top:135px}
 
  .card{padding:21px}
+
+ #meterBox{right:12px;top:48%;width:65px;padding:10px 7px}
+
+ #meter{height:150px}
 
 }
 
@@ -668,29 +716,13 @@ function shootBall(power){
 
  let probability,label,type;
 
- if(power>=.97){
+ if(power>=.97){probability=1;label='PERFECT!';type='perfect';}
 
-  probability=1;label='PERFECT!';type='perfect';
+ else if(power>=.80){probability=.75;label='GOOD!';type='good';}
 
- }else if(power>=.80){
+ else if(power>=.35){probability=.40;label='EARLY!';type='early';}
 
-  probability=.75;label='GOOD!';type='good';
-
- }else if(power>=.35){
-
-  probability=.40;label='EARLY!';type='early';
-
- }else{
-
-  probability=.01;label='VERY EARLY!';type='veryearly';
-
- }
-
- // Distance-based shooting penalty.
-
- // Close shots keep the full timing chance.
-
- // Farther shots gradually become harder.
+ else{probability=.01;label='VERY EARLY!';type='veryearly';}
 
  const distance=Math.hypot(player.position.x,player.position.z+10.15);
 
@@ -702,13 +734,7 @@ function shootBall(power){
 
  const made=Math.random()<probability;
 
- // Good misses are aimed close to the hoop so they can
-
- // contact the rim. Other misses can be wider.
-
- let horizontalMiss=0;
-
- let verticalMiss=0;
+ let horizontalMiss=0,verticalMiss=0;
 
  if(!made){
 
@@ -727,8 +753,6 @@ function shootBall(power){
   }
 
  }
-
- // A successful shot is aimed directly through the center.
 
  const target=new THREE.Vector3(horizontalMiss,3.58+verticalMiss,-10.15);
 
@@ -1040,10 +1064,6 @@ function update(delta){
 
   }else if(ballFlying){
 
-   // Keep the previous position so we can calculate the
-
-   // exact point where the ball crosses the hoop plane.
-
    const oldPosition=ball.position.clone();
 
    ballVelocity.y-=9.81*delta;
@@ -1058,10 +1078,6 @@ function update(delta){
 
    const crossedHoop=oldPosition.z>hoopZ&&ball.position.z<=hoopZ;
 
-   // Interpolate the ball position at the hoop plane.
-
-   // This avoids missing a score between physics frames.
-
    let crossingX=ball.position.x;
 
    let crossingY=ball.position.y;
@@ -1075,10 +1091,6 @@ function update(delta){
     crossingY=THREE.MathUtils.lerp(oldPosition.y,ball.position.y,amount);
 
    }
-
-   // Successful shots pass through the hoop without
-
-   // the simplified rim collision pushing them away.
 
    if(!pendingShotMade&&!rimTouched){
 
@@ -1113,8 +1125,6 @@ function update(delta){
     }
 
    }
-
-   // Score based on the exact crossing position.
 
    if(crossedHoop&&pendingShotMade&&
 
