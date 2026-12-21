@@ -144,6 +144,26 @@ h1 span{color:var(--lime)}
 
 #pass{position:absolute;right:124px;bottom:38px;width:57px;height:57px;border-radius:50%;background:#17242e;color:white;border:1px solid white;font-size:10px;font-weight:900;pointer-events:auto}
 
+#dashAbility{position:fixed;z-index:6;right:28px;bottom:28px;width:76px;height:76px;border-radius:50%;border:3px solid #d9f5ff;background:radial-gradient(circle at 35% 25%,#287caa,#10283d 72%);color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;box-shadow:0 0 18px #159dff88,0 5px 18px #0008;pointer-events:auto;user-select:none;-webkit-user-select:none}
+
+#dashAbility .dashIcon{font-size:32px;line-height:1;text-shadow:0 0 12px #6ad8ff}
+
+#dashAbility .dashWord{font-size:8px;font-weight:900;letter-spacing:1px}
+
+#dashAbility.cooldown{background:radial-gradient(circle,#34434e,#101820 75%);border-color:#7b8991;box-shadow:0 0 10px #0008}
+
+#dashAbility.cooldown .dashIcon{opacity:.2}
+
+#dashAbility.cooldown .dashTimer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 25px 'Barlow Condensed';color:white;text-shadow:0 2px 8px #000}
+
+#dashAbility.activeDash{border-color:#5fe3ff;box-shadow:0 0 25px #00baff,0 0 50px #008cff88;animation:dashPulse .35s infinite alternate}
+
+@keyframes dashPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+#abilityWarning{position:fixed;z-index:7;top:155px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:1000;letter-spacing:1.5px;color:#ff4545;text-shadow:0 2px 10px #000;opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap}
+
+#abilityWarning.show{opacity:1}
+
 @media(max-width:700px){
 
  #mobileControls{display:block}
@@ -166,6 +186,12 @@ h1 span{color:var(--lime)}
 
  #countdownNumber{font-size:105px}
 
+ #dashAbility{right:28px;bottom:145px;width:68px;height:68px}
+
+ #dashAbility .dashIcon{font-size:28px}
+
+ #abilityWarning{top:165px;font-size:12px}
+
 }
 
 </style>
@@ -178,13 +204,7 @@ h1 span{color:var(--lime)}
 
 <div id="hud">
 
- <div class="topbar">
-
-  <div class="brand">MINI <span>HOOPS</span></div>
-
-  <div class="tag">THE PARK · STREETBALL</div>
-
- </div>
+ <div class="topbar"><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
 
  <div id="scoreboard">
 
@@ -204,13 +224,17 @@ h1 span{color:var(--lime)}
 
 </div>
 
-<div id="countdown">
+<div id="abilityWarning">ABILITY ON COOL DOWN</div>
 
- <div id="countdownNumber">3</div>
+<button id="dashAbility" aria-label="Speed Dash">
 
- <div id="countdownLabel">GET READY</div>
+ <span class="dashIcon">⚡</span>
 
-</div>
+ <span class="dashWord">DASH</span>
+
+</button>
+
+<div id="countdown"><div id="countdownNumber">3</div><div id="countdownLabel">GET READY</div></div>
 
 <div id="meterBox">
 
@@ -342,13 +366,9 @@ sun.castShadow=true;
 
 sun.shadow.mapSize.set(1024,1024);
 
-sun.shadow.camera.left=-25;
+sun.shadow.camera.left=-25;sun.shadow.camera.right=25;
 
-sun.shadow.camera.right=25;
-
-sun.shadow.camera.top=25;
-
-sun.shadow.camera.bottom=-25;
+sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;
 
 scene.add(sun);
 
@@ -548,9 +568,7 @@ const aiPlayer=createPlayer(0xd34d4d);
 
 const remotePlayers=new Map();
 
-let mode=1,aiMode=false;
-
-let aiDifficulty='medium';
+let mode=1,aiMode=false,aiDifficulty='medium';
 
 const AI_DIFFICULTIES={
 
@@ -578,9 +596,7 @@ document.querySelector('#playAI').addEventListener('click',()=>document.querySel
 
 document.querySelector('#backToMenu').addEventListener('click',()=>document.querySelector('#difficultyPanel').classList.add('hidden'));
 
-const WINNING_SIDE={x:0,z:3.5};
-
-const OTHER_SIDE={x:2,z:-1};
+const WINNING_SIDE={x:0,z:3.5},OTHER_SIDE={x:2,z:-1};
 
 let homeSpawn={...OTHER_SIDE},opponentSpawn={...WINNING_SIDE};
 
@@ -616,15 +632,139 @@ let ballHeld=true,ballFlying=false,score=0,opponentScore=0;
 
 let ballOwner='home',shotBy='home',resetTimer=0;
 
-let pendingShotMade=true,rimTouched=false;
-
-let aiShootTimer=2.5;
+let pendingShotMade=true,rimTouched=false,aiShootTimer=2.5;
 
 let playing=false,host=false,peer=null,roomCode='',connections=new Map(),playerId='',peerConnection=null;
 
 const MATCH_TARGET=10,ROUND_CELEBRATION=3,ROUND_COUNTDOWN=3;
 
 let roundPhase='ready',phaseTimer=0,nextOwner='home',matchOver=false;
+
+/* SPEED DASH SYSTEM */
+
+const DASH_DURATION=3;
+
+const DASH_COOLDOWN=30;
+
+const DASH_SPEED=15.5;
+
+let dashRemaining=0;
+
+let dashCooldown=0;
+
+let dashDirection=new THREE.Vector3(0,0,-1);
+
+const dashButton=document.querySelector('#dashAbility');
+
+const abilityWarning=document.querySelector('#abilityWarning');
+
+let warningTimeout=null;
+
+function showDashWarning(){
+
+ abilityWarning.classList.add('show');
+
+ clearTimeout(warningTimeout);
+
+ warningTimeout=setTimeout(()=>abilityWarning.classList.remove('show'),1300);
+
+}
+
+function activateDash(){
+
+ if(!playing||roundPhase!=='live')return;
+
+ if(dashRemaining>0)return;
+
+ if(dashCooldown>0){showDashWarning();return;}
+
+ let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
+
+ let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
+
+ const length=Math.hypot(x,z);
+
+ if(length>.1){dashDirection.set(x/length,0,z/length);}
+
+ else{
+
+  dashDirection.set(Math.sin(player.rotation.y),0,-Math.cos(player.rotation.y));
+
+  if(dashDirection.length()<.1)dashDirection.set(0,0,-1);
+
+ }
+
+ dashRemaining=DASH_DURATION;
+
+ dashCooldown=DASH_COOLDOWN;
+
+ dashButton.classList.add('activeDash');
+
+ abilityWarning.classList.remove('show');
+
+ updateDashUI();
+
+}
+
+function updateDashUI(){
+
+ dashButton.classList.toggle('cooldown',dashCooldown>0&&dashRemaining<=0);
+
+ dashButton.classList.toggle('activeDash',dashRemaining>0);
+
+ const timer=dashButton.querySelector('.dashTimer');
+
+ if(dashCooldown>0&&dashRemaining<=0){
+
+  if(!timer){
+
+   const t=document.createElement('span');
+
+   t.className='dashTimer';
+
+   dashButton.appendChild(t);
+
+  }
+
+  dashButton.querySelector('.dashTimer').textContent=Math.ceil(dashCooldown);
+
+ }else if(timer){timer.remove();}
+
+}
+
+function updateDash(delta){
+
+ if(dashRemaining>0){
+
+  dashRemaining=Math.max(0,dashRemaining-delta);
+
+  if(dashRemaining===0)dashButton.classList.remove('activeDash');
+
+ }
+
+ if(dashCooldown>0){
+
+  dashCooldown=Math.max(0,dashCooldown-delta);
+
+ }
+
+ updateDashUI();
+
+}
+
+dashButton.addEventListener('pointerdown',event=>{
+
+ event.preventDefault();
+
+ activateDash();
+
+});
+
+window.addEventListener('keydown',event=>{
+
+ if(event.code==='KeyQ'&&!event.repeat){event.preventDefault();activateDash();}
+
+});
 
 function toast(message,type=''){
 
@@ -792,9 +932,7 @@ const meterFill=document.querySelector('#meterFill');
 
 const meterHint=document.querySelector('#meterHint');
 
-let charging=false,chargeStart=0,chargeValue=0;
-
-let shotReleaseHandled=false;
+let charging=false,chargeStart=0,chargeValue=0,shotReleaseHandled=false;
 
 const meterCycleDuration=1400;
 
@@ -802,17 +940,9 @@ function startCharge(){
 
  if(!playing||roundPhase!=='live'||charging||!ballHeld||ballOwner!=='home')return;
 
- shotReleaseHandled=false;
+ shotReleaseHandled=false;charging=true;chargeStart=performance.now();chargeValue=0;
 
- charging=true;
-
- chargeStart=performance.now();
-
- chargeValue=0;
-
- meterFill.style.height='0%';
-
- meterBox.classList.add('visible');
+ meterFill.style.height='0%';meterBox.classList.add('visible');
 
 }
 
@@ -834,41 +964,21 @@ function finishCharge(){
 
  if(!charging||shotReleaseHandled)return;
 
- shotReleaseHandled=true;
-
- updateMeter();
+ shotReleaseHandled=true;updateMeter();
 
  const finalPower=chargeValue;
 
- charging=false;
+ charging=false;meterBox.classList.remove('visible');
 
- meterBox.classList.remove('visible');
-
- if(roundPhase==='live'&&ballHeld&&ballOwner==='home'){
-
-  shootBall(finalPower,'home');
-
- }
+ if(roundPhase==='live'&&ballHeld&&ballOwner==='home')shootBall(finalPower,'home');
 
 }
-
-/* FIXED SHOOTING SYSTEM */
 
 function shootBall(power,shooter='home'){
 
  if(!ballHeld||roundPhase!=='live')return;
 
- // Critical state change: the ball must stop being held before it can fly.
-
- ballHeld=false;
-
- ballFlying=true;
-
- shotBy=shooter;
-
- resetTimer=0;
-
- rimTouched=false;
+ ballHeld=false;ballFlying=true;shotBy=shooter;resetTimer=0;rimTouched=false;
 
  let baseChance,timingRank;
 
@@ -886,11 +996,7 @@ function shootBall(power,shooter='home'){
 
  let guardDistance=Infinity;
 
- if(aiMode){
-
-  guardDistance=Math.hypot(holder.position.x-defender.position.x,holder.position.z-defender.position.z);
-
- }
+ if(aiMode)guardDistance=Math.hypot(holder.position.x-defender.position.x,holder.position.z-defender.position.z);
 
  const pressure=THREE.MathUtils.clamp((3-guardDistance)/2.2,0,1);
 
@@ -902,17 +1008,7 @@ function shootBall(power,shooter='home'){
 
   const effectivePressure=pressure*difficulty.pressureStrength;
 
-  const guardedChances=[
-
-   difficulty.guardedChance,
-
-   difficulty.guardedChance*.7,
-
-   difficulty.guardedChance*.35,
-
-   .001
-
-  ];
+  const guardedChances=[difficulty.guardedChance,difficulty.guardedChance*.7,difficulty.guardedChance*.35,.001];
 
   probability=baseChance+(guardedChances[timingRank]-baseChance)*effectivePressure;
 
@@ -968,13 +1064,7 @@ function shootBall(power,shooter='home'){
 
  let missX=0,missY=0;
 
- if(!made){
-
-  missX=(Math.random()<.5?-1:1)*(.35+Math.random()*.55);
-
-  missY=(Math.random()-.5)*.2;
-
- }
+ if(!made){missX=(Math.random()<.5?-1:1)*(.35+Math.random()*.55);missY=(Math.random()-.5)*.2;}
 
  const target=new THREE.Vector3(missX,3.58+missY,-10.15);
 
@@ -1006,9 +1096,7 @@ function chooseAINewMove(){
 
  do{
 
-  const side=Math.random()<.5?-1:1;
-
-  const style=Math.random();
+  const side=Math.random()<.5?-1:1,style=Math.random();
 
   x=side*(1.2+Math.random()*3.8);
 
@@ -1022,9 +1110,7 @@ function chooseAINewMove(){
 
  }while(Math.hypot(x-aiLastShotSpot.x,z-aiLastShotSpot.z)<2.5&&attempts<10);
 
- aiTarget.set(x,0,z);
-
- aiLastShotSpot.set(x,0,z);
+ aiTarget.set(x,0,z);aiLastShotSpot.set(x,0,z);
 
  aiMoveTimer=difficulty.moveMin+Math.random()*(difficulty.moveMax-difficulty.moveMin);
 
@@ -1070,9 +1156,7 @@ function aiUpdate(delta){
 
   const jukeAmount=aiJukeStrength*(dist<1.1?.45:1);
 
-  const combinedX=moveX+sideX*jukeAmount*.32;
-
-  const combinedZ=moveZ+sideZ*jukeAmount*.32;
+  const combinedX=moveX+sideX*jukeAmount*.32,combinedZ=moveZ+sideZ*jukeAmount*.32;
 
   const combinedLength=Math.hypot(combinedX,combinedZ)||1;
 
@@ -1122,13 +1206,7 @@ function aiUpdate(delta){
 
   const defenseSpeed=AI_DIFFICULTIES[aiDifficulty].speed*.7;
 
-  if(dist>1.5){
-
-   aiPlayer.position.x+=dx/dist*defenseSpeed*delta;
-
-   aiPlayer.position.z+=dz/dist*defenseSpeed*delta;
-
-  }
+  if(dist>1.5){aiPlayer.position.x+=dx/dist*defenseSpeed*delta;aiPlayer.position.z+=dz/dist*defenseSpeed*delta;}
 
   aiPlayer.rotation.y=Math.atan2(dx,-dz);
 
@@ -1138,13 +1216,7 @@ function aiUpdate(delta){
 
   const dist=Math.hypot(dx,dz);
 
-  if(dist>1.1){
-
-   aiPlayer.position.x+=dx/dist*2.5*delta;
-
-   aiPlayer.position.z+=dz/dist*2.5*delta;
-
-  }
+  if(dist>1.1){aiPlayer.position.x+=dx/dist*2.5*delta;aiPlayer.position.z+=dz/dist*2.5*delta;}
 
  }
 
@@ -1318,17 +1390,19 @@ function startGame(useAI=false){
 
  homeSpawn={...OTHER_SIDE};opponentSpawn={...WINNING_SIDE};
 
- placePlayers();
+ placePlayers();aiShootTimer=2.5;
 
- aiShootTimer=2.5;
-
- aiTarget.set(0,0,-3);
-
- aiLastShotSpot.set(99,0,99);
+ aiTarget.set(0,0,-3);aiLastShotSpot.set(99,0,99);
 
  aiMoveTimer=0;aiJukeTimer=0;
 
  nextOwner='home';resetBall('home');
+
+ dashRemaining=0;dashCooldown=0;dashButton.classList.remove('activeDash','cooldown');
+
+ const oldTimer=dashButton.querySelector('.dashTimer');if(oldTimer)oldTimer.remove();
+
+ abilityWarning.classList.remove('show');
 
  roundPhase='countdown';phaseTimer=ROUND_COUNTDOWN;
 
@@ -1355,6 +1429,12 @@ document.querySelector('#startAIMatch').addEventListener('click',()=>{
 document.querySelector('#pause').addEventListener('click',()=>{
 
  playing=false;charging=false;shotReleaseHandled=true;meterBox.classList.remove('visible');
+
+ dashRemaining=0;dashCooldown=0;dashButton.classList.remove('activeDash','cooldown');
+
+ const oldTimer=dashButton.querySelector('.dashTimer');if(oldTimer)oldTimer.remove();
+
+ abilityWarning.classList.remove('show');
 
  document.querySelector('#countdown').classList.remove('show');
 
@@ -1390,8 +1470,6 @@ window.addEventListener('blur',()=>{
 
 });
 
-/* Reliable touch and pointer release handling for iPad */
-
 const shootButton=document.querySelector('#shoot');
 
 shootButton.addEventListener('pointerdown',event=>{
@@ -1404,13 +1482,7 @@ shootButton.addEventListener('pointerdown',event=>{
 
 });
 
-shootButton.addEventListener('pointerup',event=>{
-
- event.preventDefault();
-
- finishCharge();
-
-});
+shootButton.addEventListener('pointerup',event=>{event.preventDefault();finishCharge();});
 
 shootButton.addEventListener('pointercancel',()=>finishCharge());
 
@@ -1456,15 +1528,69 @@ function moveStick(event){
 
 }
 
-function releaseStick(){
-
- stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';
-
-}
+function releaseStick(){stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';}
 
 stick.addEventListener('pointerup',releaseStick);
 
 stick.addEventListener('pointercancel',releaseStick);
+
+/* BLUE SPEED DASH TRAIL */
+
+const trailPieces=[];
+
+for(let i=0;i<10;i++){
+
+ const trailMaterial=new THREE.MeshBasicMaterial({
+
+  color:0x19baff,transparent:true,opacity:.7-i*.055,
+
+  blending:THREE.AdditiveBlending,depthWrite:false
+
+ });
+
+ const piece=new THREE.Mesh(new THREE.SphereGeometry(.16-i*.008,10,8),trailMaterial);
+
+ piece.visible=false;scene.add(piece);trailPieces.push(piece);
+
+}
+
+let trailClock=0;
+
+function updateDashTrail(){
+
+ if(dashRemaining<=0){
+
+  trailPieces.forEach(piece=>piece.visible=false);
+
+  return;
+
+ }
+
+ trailClock+=.08;
+
+ for(let i=0;i<trailPieces.length;i++){
+
+  const piece=trailPieces[i];
+
+  const behind=(i+1)*.32;
+
+  const side=Math.sin(trailClock+i*.7)*.12;
+
+  piece.position.set(
+
+   player.position.x-dashDirection.x*behind+side,
+
+   .85+Math.sin(trailClock+i)*.2,
+
+   player.position.z-dashDirection.z*behind
+
+  );
+
+  piece.visible=true;
+
+ }
+
+}
 
 const clock=new THREE.Clock();
 
@@ -1490,6 +1616,8 @@ function update(delta){
 
  if(playing&&roundPhase==='live'){
 
+  updateDash(delta);
+
   let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
 
   let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
@@ -1498,13 +1626,25 @@ function update(delta){
 
   if(length>1){x/=length;z/=length;}
 
-  const speed=keys.ShiftLeft||keys.ShiftRight?7.2:5;
+  let speed=keys.ShiftLeft||keys.ShiftRight?7.2:5;
+
+  if(dashRemaining>0){
+
+   speed=DASH_SPEED;
+
+   x=dashDirection.x;
+
+   z=dashDirection.z;
+
+  }
 
   player.position.x=THREE.MathUtils.clamp(player.position.x+x*speed*delta,-6.3,6.3);
 
   player.position.z=THREE.MathUtils.clamp(player.position.z+z*speed*delta,-9.5,10.2);
 
-  if(length>.1)player.rotation.y=Math.atan2(x,-z);
+  if(length>.1||dashRemaining>0)player.rotation.y=Math.atan2(x,-z);
+
+  updateDashTrail();
 
   aiUpdate(delta);
 
@@ -1564,9 +1704,7 @@ function update(delta){
 
     if(ball.position.y<.23&&ball.position.z>-10.1){
 
-     ball.position.y=.23;
-
-     ballVelocity.y*=-.55;
+     ball.position.y=.23;ballVelocity.y*=-.55;
 
      ballVelocity.x*=.8;ballVelocity.z*=.8;
 
@@ -1599,6 +1737,10 @@ function update(delta){
    p.mesh.position.z+=(p.z-p.mesh.position.z)*delta*8;
 
   }
+
+ }else{
+
+  trailPieces.forEach(piece=>piece.visible=false);
 
  }
 
