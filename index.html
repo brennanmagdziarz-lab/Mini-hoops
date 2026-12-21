@@ -572,21 +572,11 @@ const remotePlayers=new Map();
 
 let mode=1,aiMode=false;
 
-/*
+/* WINNING SIDE IS NOW THE OPPOSITE SIDE OF THE COURT. */
 
- WINNING-SIDE RULE:
+const WINNING_SIDE={x:0,z:3.5};
 
- The winner always occupies the top side.
-
- The loser always occupies the other side.
-
- The winner stays there until they lose a round.
-
-*/
-
-const WINNING_SIDE={x:2,z:-1};
-
-const OTHER_SIDE={x:0,z:3.5};
+const OTHER_SIDE={x:2,z:-1};
 
 let homeSpawn={...OTHER_SIDE};
 
@@ -712,7 +702,7 @@ function handleMiss(){
 
 }
 
-/* Assign the winning side to the winner after every basket. */
+/* Winner always takes the winning side. */
 
 function beginScoredRound(shooter){
 
@@ -724,8 +714,6 @@ function beginScoredRound(shooter){
 
   toast('YOU WIN!');
 
-  // You won, so you take the winning side.
-
   homeSpawn={...WINNING_SIDE};
 
   opponentSpawn={...OTHER_SIDE};
@@ -735,8 +723,6 @@ function beginScoredRound(shooter){
   opponentScore+=2;
 
   toast('OPPONENT WIN!');
-
-  // The opponent won, so they take the winning side.
 
   opponentSpawn={...WINNING_SIDE};
 
@@ -755,8 +741,6 @@ function beginScoredRound(shooter){
  ballFlying=false;
 
  ballVelocity.set(0,0,0);
-
- // The scorer keeps possession.
 
  nextOwner=shooter;
 
@@ -1248,7 +1232,9 @@ function startGame(useAI=false){
 
  updateScores();
 
- // Reset both players to their starting sides for a new game.
+ // Initial setup: player starts on the other side,
+
+ // opponent starts on the winning side.
 
  homeSpawn={...OTHER_SIDE};
 
