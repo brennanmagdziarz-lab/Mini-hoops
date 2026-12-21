@@ -6,9 +6,9 @@
 <title>MINI HOOPS</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;600;700;800;900&display=swap');
-:root{--lime:#d7ff43;--panel:#101b26;--muted:#aab8c2}
+:root{--lime:#ff963d;--panel:#101b26;--muted:#aab8c2}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:white;font-family:Inter,sans-serif;touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080f20;color:white;font-family:Inter,sans-serif;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
 button,input{font-family:inherit}button{cursor:pointer;touch-action:manipulation}
 .hidden{display:none!important}
@@ -17,7 +17,7 @@ button,input{font-family:inherit}button{cursor:pointer;touch-action:manipulation
 .brand{font:900 34px/.85 'Barlow Condensed';letter-spacing:2px;text-shadow:0 3px 15px #000}
 .brand span{color:var(--lime)}
 .tag{font-size:9px;letter-spacing:3px;margin-top:7px;font-weight:800}
-#scoreboard{position:absolute;top:15px;left:50%;transform:translateX(-50%);display:flex;background:#101820ed;border:1px solid #ffffff30;border-radius:13px;overflow:hidden}
+#scoreboard{position:absolute;top:15px;left:50%;transform:translateX(-50%);display:flex;background:#08162bed;border:1px solid #328bff;border-radius:13px;overflow:hidden}
 .score{padding:8px 19px;text-align:center;min-width:75px}
 .score small{display:block;font-size:8px;letter-spacing:1px;color:#aab5bd}
 .score strong{font:900 29px 'Barlow Condensed'}
@@ -25,7 +25,7 @@ button,input{font-family:inherit}button{cursor:pointer;touch-action:manipulation
 #modeLabel,#status{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 8px black}
 #modeLabel{top:83px;font-size:10px;letter-spacing:2px}
 #status{top:110px;font-size:10px;color:var(--lime);font-weight:800}
-#pause{pointer-events:auto;position:absolute;top:15px;right:18px;background:#101820dd;border:1px solid #ffffff30;color:white;border-radius:9px;padding:9px 12px;font-weight:800;font-size:10px}
+#pause{pointer-events:auto;position:absolute;top:15px;right:18px;background:#101820dd;border:1px solid #328bff;color:white;border-radius:9px;padding:9px 12px;font-weight:800;font-size:10px}
 #toast{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);background:#101820ed;border:1px solid #ffffff30;border-radius:12px;padding:15px 25px;font:900 27px 'Barlow Condensed';letter-spacing:2px;opacity:0;transition:.2s;white-space:nowrap}
 #toast.show{opacity:1}#toast.perfect{color:var(--lime)}#toast.good{color:#aaff91}#toast.early{color:#ffdf45}#toast.veryearly,#toast.mustclear{color:#ff5757}
 #toast.mustclear{border-color:#ff3030;background:#200707ed}
@@ -33,22 +33,23 @@ button,input{font-family:inherit}button{cursor:pointer;touch-action:manipulation
 #countdown.show{display:flex}
 #countdownNumber{font:900 125px/.9 'Barlow Condensed';color:var(--lime);text-shadow:0 5px 30px #000}
 #countdownLabel{font-size:15px;font-weight:900;letter-spacing:5px;margin-top:15px}
-#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(110deg,#071018ed,#07101899);overflow:auto}
-.card{width:min(620px,100%);max-height:95vh;overflow:auto;padding:25px;border-radius:22px;border:1px solid #ffffff28;background:linear-gradient(145deg,#17242eef,#09121af5);box-shadow:0 25px 90px #0009}
+#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(135deg,#07142af2,#123b72dd,#080f20f5);overflow:auto}
+.card{width:min(620px,100%);max-height:95vh;overflow:auto;padding:25px;border-radius:22px;border:1px solid #338cff80;background:linear-gradient(145deg,#152b50f5,#09152cf5);box-shadow:0 25px 90px #000b,0 0 35px #1479ff22}
 .eyebrow{color:var(--lime);font-size:10px;font-weight:900;letter-spacing:4px}
 h1{font:900 clamp(53px,12vw,80px)/.83 'Barlow Condensed';margin:13px 0}
 h1 span{color:var(--lime)}
 .description{color:#b5c1c8;font-size:12px;line-height:1.6}
 .sectionTitle{font-size:10px;letter-spacing:2px;font-weight:900;margin:19px 0 10px}
 .modes{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.mode{background:#ffffff0c;border:1px solid #ffffff2b;color:white;border-radius:10px;padding:12px 2px;font:900 22px 'Barlow Condensed'}
-.mode small{display:block;font:800 8px Inter;color:#aab5bd}
+.mode{background:#102c52;border:1px solid #368dff70;color:white;border-radius:10px;padding:12px 2px;font:900 22px 'Barlow Condensed'}
+.mode small{display:block;font:800 8px Inter;color:#b6d5ff}
 .mode.active{background:var(--lime);color:#101820}.mode.active small{color:#263018}
 .mainButton,.secondaryButton{width:100%;padding:13px;border-radius:10px;font-weight:900;letter-spacing:1px;margin-top:8px}
 .mainButton{border:0;background:var(--lime);color:#101820}
-.secondaryButton{border:1px solid #ffffff35;background:#ffffff0c;color:white}
+.secondaryButton{border:1px solid #328bff80;background:#12315a;color:white}
+.mainButton:hover,.secondaryButton:hover{filter:brightness(1.15)}
 .input{width:100%;border:1px solid #ffffff35;background:#08121b;color:white;padding:14px;border-radius:9px;font-size:18px;letter-spacing:5px;outline:none;margin-top:9px}
-.difficultyPanel{margin-top:14px;padding:15px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff08}
+.difficultyPanel{margin-top:14px;padding:15px;border:1px solid #338cff70;border-radius:13px;background:#ffffff08}
 .difficultyOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .difficultyButton{padding:13px 5px;border-radius:10px;border:1px solid #ffffff35;background:#ffffff0c;color:white;font-weight:900}
 .difficultyButton.active{background:var(--lime);color:#101820;border-color:var(--lime)}
@@ -58,8 +59,8 @@ h1 span{color:var(--lime)}
 .coinBar{display:flex;justify-content:space-between;align-items:center;background:#ffffff0c;border:1px solid #ffffff25;padding:12px 14px;border-radius:11px;font-weight:900}
 .coinAmount{color:var(--lime);font:900 25px 'Barlow Condensed'}
 .abilityGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.abilityCard{border:1px solid #ffffff25;background:#ffffff09;border-radius:12px;padding:12px;min-width:0}
-.abilityCard.equipped{border-color:var(--lime);background:#d7ff4310}
+.abilityCard{border:1px solid #348cff70;background:linear-gradient(145deg,#17335b,#0c1b34);border-radius:12px;padding:12px;min-width:0}
+.abilityCard.equipped{border-color:var(--lime);background:#ff963d15}
 .abilityCard h3{font:900 20px 'Barlow Condensed';margin:0 0 5px}
 .abilityCard p{font-size:10px;color:#b5c1c8;line-height:1.45;min-height:30px;margin:0 0 9px}
 .abilityCard button{width:100%;border:0;border-radius:7px;padding:9px 5px;background:var(--lime);color:#101820;font-weight:900;font-size:10px}
@@ -76,9 +77,9 @@ h1 span{color:var(--lime)}
 #meterHint{margin-top:9px;color:var(--lime);font-size:8px;font-weight:900;white-space:nowrap}
 #mobileControls{display:none;position:fixed;inset:0;pointer-events:none;z-index:4}
 #stick{position:absolute;bottom:25px;left:22px;width:115px;height:115px;border-radius:50%;background:#0710188a;border:1px solid #ffffff60;pointer-events:auto}
-#knob{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:#d7ff43cc;border:2px solid white}
+#knob{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:#ff963dcc;border:2px solid white}
 #shoot{position:absolute;bottom:38px;right:22px;width:91px;height:91px;border-radius:50%;background:var(--lime);border:3px solid white;color:#101820;font-weight:1000;pointer-events:auto}
-#dashAbility{position:fixed;z-index:6;right:28px;bottom:28px;width:76px;height:76px;border-radius:50%;border:3px solid #d9f5ff;background:radial-gradient(circle at 35% 25%,#287caa,#10283d 72%);color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 0 18px #159dff88;pointer-events:auto}
+#dashAbility{position:fixed;z-index:6;right:28px;bottom:28px;width:76px;height:76px;border-radius:50%;border:3px solid #8ac6ff;background:radial-gradient(circle at 35% 25%,#348dff,#10234b 72%);color:white;display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 0 18px #159dff88;pointer-events:auto}
 #dashAbility .dashIcon{font-size:32px}#dashAbility .dashWord{font-size:8px;font-weight:900}
 #dashAbility.cooldown{background:#26333e;border-color:#7b8991}
 #dashAbility.activeDash{border-color:#5fe3ff;box-shadow:0 0 25px #00baff;animation:dashPulse .35s infinite alternate}
@@ -88,7 +89,7 @@ h1 span{color:var(--lime)}
 #moveControls{position:fixed;z-index:6;right:115px;bottom:32px;display:none;gap:6px;pointer-events:auto;flex-wrap:wrap;width:150px;justify-content:flex-end}
 .moveButton{width:46px;height:43px;border-radius:10px;border:1px solid #ffffff75;background:#101820dc;color:white;font-size:9px;font-weight:900}
 .moveButton:active{background:var(--lime);color:#101820}
-#dunkButton{position:fixed;z-index:6;right:25px;bottom:145px;width:70px;height:70px;border-radius:50%;border:3px solid white;background:linear-gradient(145deg,#ff9c32,#c44a13);color:white;font-weight:1000;display:none}
+#dunkButton{position:fixed;z-index:6;right:25px;bottom:145px;width:70px;height:70px;border-radius:50%;border:3px solid white;background:linear-gradient(145deg,#ffad40,#ed5722);color:white;font-weight:1000;display:none}
 @media(max-width:700px){
 #mobileControls{display:block}#pause{top:12px;right:12px}.brand{font-size:27px}
 #scoreboard{top:60px}#modeLabel{top:112px}#status{top:135px}
@@ -98,6 +99,7 @@ h1 span{color:var(--lime)}
 #moveControls{display:flex;right:105px;bottom:72px}
 #dunkButton{display:block;right:25px;bottom:145px}
 }
+body:has(#menu:not(.hidden)) #dashAbility{display:none!important}
 </style>
 </head>
 <body>
@@ -160,7 +162,7 @@ h1 span{color:var(--lime)}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=s=>document.querySelector(s);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87979a);scene.fog=new THREE.Fog(0x87979a,45,110);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x101b35);scene.fog=new THREE.Fog(0x101b35,45,110);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,160);camera.position.set(0,14,21);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('#game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe5f2ff,0x35413d,2));
@@ -169,14 +171,14 @@ const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,meta
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 function cylinder(r,h,m,x,y,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
 function floor(w,d,m,x=0,z=0,y=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
-const asphalt=mat(0x303a40),line=mat(0xf3f1e9),paint=mat(0x42525b);
-floor(100,100,mat(0x65746b),0,0,-.12);floor(20,28,asphalt);
-function strip(x,z,w,d,y=.025){box(w,.025,d,line,x,y,z)}
+const asphalt=mat(0x12366b),line=mat(0xffffff),paint=mat(0x174b91);
+floor(100,100,mat(0x101b35),0,0,-.12);floor(20,28,asphalt);
 strip(0,-11,14,.09);strip(0,11,14,.09);strip(-7,0,.09,22);strip(7,0,.09,22);strip(0,0,14,.07,.055);
-const halfCourtGlow=box(14,.035,.32,new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),0,.085,0);halfCourtGlow.visible=false;
+function strip(x,z,w,d,y=.025){box(w,.025,d,line,x,y,z)}
+const halfCourtGlow=box(14,.035,.32,new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),0,.085,0);halfCourtGlow.visible=false;
 floor(4.8,5.2,paint,0,-8.3,.018);strip(0,-10.9,4.9,.07,.055);strip(-2.45,-8.3,.07,5.2,.055);strip(2.45,-8.3,.07,5.2,.055);strip(0,-5.7,4.9,.07,.055);
 const steel=mat(0x3c474c,.35,.8);cylinder(.13,4.2,steel,0,2.1,-10.9);box(.18,1,.18,steel,0,3.6,-10.9);box(2.1,1.3,.13,mat(0xe5e9e7),0,4.4,-10.9);box(.8,.6,.04,mat(0xf7f7ef),0,4.4,-10.79);
-const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,10,48),mat(0xf07825));rim.rotation.x=Math.PI/2;rim.position.set(0,3.58,-10.15);scene.add(rim);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,10,48),mat(0xff963d));rim.rotation.x=Math.PI/2;rim.position.set(0,3.58,-10.15);scene.add(rim);
 for(let i=0;i<12;i++){const a=i/12*Math.PI*2;scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46),new THREE.Vector3(Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28)]),new THREE.LineBasicMaterial({color:0xe4e7e5})));}
 const fence=mat(0x29363b,.5,.3);for(let x=-10;x<=10;x+=2){cylinder(.05,2.3,fence,x,1.15,13);cylinder(.05,2.3,fence,x,1.15,-13)}
 for(const y of [.5,1.2,1.9])for(let x=-10;x<10;x+=2){box(2,.05,.05,fence,x+1,y,13);box(2,.05,.05,fence,x+1,y,-13)}
@@ -192,7 +194,7 @@ function createPlayer(color){
  for(const x of [-.43,.43]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),skin);arm.position.set(x,1.45,0);g.add(arm)}
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);return g
 }
-const player=createPlayer(0x1d9b79),opponent=createPlayer(0xd34d4d);
+const player=createPlayer(0x168cff),opponent=createPlayer(0xff7136);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,24,20),mat(0xd96c28,.8));ball.castShadow=true;scene.add(ball);const ballVelocity=new THREE.Vector3();
 const AI={easy:{speed:2.8,accuracy:.42,move:3.2,shoot:4.5},medium:{speed:4.3,accuracy:.7,move:2.5,shoot:4.5},hard:{speed:5.8,accuracy:.94,move:1.2,shoot:2.8}};
 let mode=1,aiMode=false,aiDifficulty='medium',playing=false,roundPhase='ready',phaseTimer=0,matchOver=false;
@@ -311,23 +313,70 @@ function updateMove(delta){
  if(s.time<=0){moveState=null}
 }
 function insideKey(m){return Math.abs(m.position.x)<=2.45&&m.position.z>=-10.9&&m.position.z<=-5.7}
+/* DUNK: 50% SUCCESS, 50% MISS */
 function tryDunk(){
  if(!playing||roundPhase!=='live'||!ballHeld||ballOwner!==localSide())return;
  const m=localMesh();
- if(!insideKey(m)){toast('GET INSIDE THE KEY!','mustclear');return}
- if(!ballCleared){toast('MUST CLEAR BALL','mustclear');return}
+ if(!insideKey(m)){
+  toast('GET INSIDE THE KEY!','mustclear');
+  return;
+ }
+ if(!ballCleared){
+  toast('MUST CLEAR BALL','mustclear');
+  return;
+ }
  if(dunkState)return;
- dunkState={time:.85,total:.85,startY:m.position.y,scored:false};
- ballHeld=false;ballFlying=true;shotBy=localSide();pendingShotMade=true;ballVelocity.set(0,0,0);
+ dunkState={
+  time:.85,
+  total:.85,
+  startY:m.position.y,
+  scored:false,
+  success:Math.random()<0.5
+ };
+ ballHeld=false;
+ ballFlying=true;
+ shotBy=localSide();
+ pendingShotMade=dunkState.success;
+ ballVelocity.set(0,0,0);
  toast('DUNK!!!','perfect');
 }
 $('#dunkButton').addEventListener('pointerdown',e=>{e.preventDefault();tryDunk()});
 function updateDunk(delta){
- if(!dunkState)return;const s=dunkState,m=localMesh();s.time-=delta;const p=1-Math.max(0,s.time)/s.total;
+ if(!dunkState)return;
+ const s=dunkState;
+ const m=localMesh();
+ s.time-=delta;
+ const p=1-Math.max(0,s.time)/s.total;
  m.position.y=Math.sin(p*Math.PI)*1.35;
- ball.position.set(m.position.x+.12,m.position.y+2.8-p*.15,-9.95);
- if(p>.68&&!s.scored){s.scored=true;scoreBasket()}
- if(s.time<=0){m.position.y=0;dunkState=null}
+ ball.position.set(
+  m.position.x+.12,
+  m.position.y+2.8-p*.15,
+  -9.95
+ );
+ if(p>.68&&!s.scored){
+  s.scored=true;
+  if(s.success){
+   scoreBasket();
+   toast('DUNK!!!','perfect');
+  }else{
+   toast('DUNK MISSED!','veryearly');
+   ballFlying=false;
+   ballHeld=false;
+   missSettling=true;
+   missTimer=0;
+   resetTimer=0;
+   ball.position.set(m.position.x+.4,.8,-9.7);
+   ballVelocity.set(
+    (Math.random()-.5)*3,
+    3.5,
+    2.5
+   );
+  }
+ }
+ if(s.time<=0){
+  m.position.y=0;
+  dunkState=null;
+ }
 }
 function updateAI(delta){
  if(!aiMode||online||!playing||roundPhase!=='live')return;
