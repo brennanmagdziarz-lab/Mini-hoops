@@ -189,6 +189,14 @@ h1 span{color:var(--lime)}
 #dashAbility{right:28px;bottom:145px;width:68px;height:68px}
 
 }
+  /* Hide DASH button on the home screen */
+
+body:has(#menu:not(.hidden)) #dashAbility {
+
+  display: none !important;
+
+}
+
 
 </style>
 
