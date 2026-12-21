@@ -616,7 +616,7 @@ const ballVelocity=new THREE.Vector3();
 
 let ballHeld=true,ballFlying=false,score=0,opponentScore=0;
 
-let ballOwner='home',shotBy='home',scoreCooldown=0,resetTimer=0;
+let ballOwner='home',shotBy='home',resetTimer=0;
 
 let pendingShotMade=true,rimTouched=false;
 
@@ -664,6 +664,8 @@ function updateScores(){
 
 }
 
+/* Reset the ball and give it to the requested player. */
+
 function resetBall(owner=ballOwner){
 
  ballOwner=owner;
@@ -684,7 +686,21 @@ function resetBall(owner=ballOwner){
 
 }
 
-/* WINNER'S BALL + SWITCHING SPAWNS */
+/* Transfer possession after a missed shot. */
+
+function handleMiss(){
+
+ if(!ballFlying)return;
+
+ const otherPlayer=shotBy==='home'?'ai':'home';
+
+ resetBall(otherPlayer);
+
+ toast(otherPlayer==='home'?'YOUR BALL':'OPPONENT BALL');
+
+}
+
+/* Scoring: you keep your spot; opponent scoring swaps the spots. */
 
 function beginScoredRound(shooter){
 
@@ -702,6 +718,14 @@ function beginScoredRound(shooter){
 
   toast('OPPONENT WIN!');
 
+  // Only switch positions when the opponent scores.
+
+  const oldHome={...homeSpawn};
+
+  homeSpawn={...opponentSpawn};
+
+  opponentSpawn=oldHome;
+
  }
 
  updateScores();
@@ -716,17 +740,9 @@ function beginScoredRound(shooter){
 
  ballVelocity.set(0,0,0);
 
- // The player who scored keeps possession.
+ // The scorer keeps possession.
 
  nextOwner=shooter;
-
- // Swap the two starting positions after every basket.
-
- const oldHome={...homeSpawn};
-
- homeSpawn={...opponentSpawn};
-
- opponentSpawn=oldHome;
 
  roundPhase='celebration';
 
@@ -1216,8 +1232,6 @@ function startGame(useAI=false){
 
  updateScores();
 
- // Reset both starting spots for a fresh match.
-
  homeSpawn={x:0,z:3.5};
 
  opponentSpawn={x:2,z:-1};
@@ -1470,6 +1484,8 @@ function update(delta){
 
    }else{
 
+    // When a missed ball hits the floor, possession changes.
+
     if(ball.position.y<.23&&ball.position.z>-10.1){
 
      ball.position.y=.23;
@@ -1488,11 +1504,21 @@ function update(delta){
 
      resetTimer+=delta;
 
-     if(resetTimer>1.2)resetBall(ballOwner);
+     if(resetTimer>1.2)handleMiss();
 
-    }else resetTimer=0;
+    }else{
 
-    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)resetBall(ballOwner);
+     resetTimer=0;
+
+    }
+
+    // Out-of-bounds shots also count as misses.
+
+    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20){
+
+     handleMiss();
+
+    }
 
    }
 
