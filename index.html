@@ -56,37 +56,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 #pause{pointer-events:auto;position:absolute;top:15px;right:18px;background:#101820dd;border:1px solid #ffffff30;color:white;border-radius:9px;padding:9px 12px;font-weight:800;font-size:10px}
 
-#toast{
-
- position:absolute;
-
- top:52%;
-
- left:50%;
-
- transform:translate(-50%,-50%);
-
- background:#101820ed;
-
- border:1px solid #ffffff30;
-
- border-radius:10px;
-
- padding:10px 16px;
-
- font-size:15px;
-
- font-weight:900;
-
- opacity:0;
-
- transition:.2s;
-
- white-space:nowrap;
-
- text-shadow:0 2px 8px #000;
-
-}
+#toast{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);background:#101820ed;border:1px solid #ffffff30;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:900;opacity:0;transition:.2s;white-space:nowrap;text-shadow:0 2px 8px #000}
 
 #toast.show{opacity:1}
 
@@ -366,11 +336,9 @@ function courtArc(radius,start,end,zCenter,y=.045){
 
  const points=[];
 
- const count=100;
+ for(let i=0;i<=100;i++){
 
- for(let i=0;i<=count;i++){
-
-  const a=start+(end-start)*i/count;
+  const a=start+(end-start)*i/100;
 
   points.push(new THREE.Vector3(Math.cos(a)*radius,y,zCenter+Math.sin(a)*radius));
 
@@ -378,9 +346,7 @@ function courtArc(radius,start,end,zCenter,y=.045){
 
  const geometry=new THREE.BufferGeometry().setFromPoints(points);
 
- const materialLine=new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xf3f1e9}));
-
- scene.add(materialLine);
+ scene.add(new THREE.Line(geometry,new THREE.LineBasicMaterial({color:0xf3f1e9})));
 
 }
 
@@ -429,8 +395,6 @@ addBox(.8,.6,.04,material(0xf7f7ef),0,4.4,-10.79);
 const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,10,48),material(0xf07825));
 
 rim.rotation.x=Math.PI/2;rim.position.set(0,3.58,-10.15);scene.add(rim);
-
-const netMat=material(0xe4e7e5);
 
 for(let i=0;i<12;i++){
 
@@ -598,9 +562,7 @@ let ballHeld=true,ballFlying=false,score=0,opponentScore=0;
 
 let previousBallZ=0,scoreCooldown=0,resetTimer=0;
 
-let pendingShotMade=true;
-
-let rimTouched=false;
+let pendingShotMade=true,rimTouched=false;
 
 function resetBall(){
 
@@ -724,7 +686,11 @@ function shootBall(power){
 
  }
 
- // Distance penalty starts beyond 9 units and grows with distance.
+ // Distance-based shooting penalty.
+
+ // Close shots keep the full timing chance.
+
+ // Farther shots gradually become harder.
 
  const distance=Math.hypot(player.position.x,player.position.z+10.15);
 
@@ -736,9 +702,9 @@ function shootBall(power){
 
  const made=Math.random()<probability;
 
- // A good miss is deliberately aimed close enough to the rim
+ // Good misses are aimed close to the hoop so they can
 
- // to make contact. Other misses can be farther off-center.
+ // contact the rim. Other misses can be wider.
 
  let horizontalMiss=0;
 
@@ -762,6 +728,8 @@ function shootBall(power){
 
  }
 
+ // A successful shot is aimed directly through the center.
+
  const target=new THREE.Vector3(horizontalMiss,3.58+verticalMiss,-10.15);
 
  const direction=target.clone().sub(ball.position);
@@ -776,7 +744,11 @@ function shootBall(power){
 
  rimTouched=false;
 
- if(!host&&peerConnection&&peerConnection.open)sendToHost({type:'shot',power});
+ if(!host&&peerConnection&&peerConnection.open){
+
+  sendToHost({type:'shot',power});
+
+ }
 
 }
 
@@ -1068,71 +1040,113 @@ function update(delta){
 
   }else if(ballFlying){
 
-   previousBallZ=ball.position.z;
+   // Keep the previous position so we can calculate the
+
+   // exact point where the ball crosses the hoop plane.
+
+   const oldPosition=ball.position.clone();
 
    ballVelocity.y-=9.81*delta;
 
    ball.position.addScaledVector(ballVelocity,delta);
 
-   ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
+   ball.rotation.x+=delta*7;
 
-   // Approximate collision against the circular rim.
+   ball.rotation.z+=delta*5;
 
-   // The ball is pushed away when it contacts the metal ring.
+   const hoopZ=-10.15;
 
-   const dx=ball.position.x;
+   const crossedHoop=oldPosition.z>hoopZ&&ball.position.z<=hoopZ;
 
-   const dz=ball.position.z+10.15;
+   // Interpolate the ball position at the hoop plane.
 
-   const radial=Math.sqrt(dx*dx+dz*dz);
+   // This avoids missing a score between physics frames.
 
-   const rimDistance=Math.sqrt(
+   let crossingX=ball.position.x;
 
-    Math.pow(radial-.48,2)+
+   let crossingY=ball.position.y;
 
-    Math.pow(ball.position.y-3.58,2)
+   if(crossedHoop){
 
-   );
+    const amount=(hoopZ-oldPosition.z)/(ball.position.z-oldPosition.z);
 
-   if(!rimTouched&&rimDistance<.265){
+    crossingX=THREE.MathUtils.lerp(oldPosition.x,ball.position.x,amount);
 
-    rimTouched=true;
-
-    const nx=radial>.001?dx/radial:1;
-
-    const nz=radial>.001?dz/radial:0;
-
-    ballVelocity.x+=nx*2.2;
-
-    ballVelocity.z+=nz*2.2;
-
-    ballVelocity.y=Math.max(ballVelocity.y,1.1);
+    crossingY=THREE.MathUtils.lerp(oldPosition.y,ball.position.y,amount);
 
    }
 
-   // Score only if the shot was successful and the ball
+   // Successful shots pass through the hoop without
 
-   // passes down through the hoop opening.
+   // the simplified rim collision pushing them away.
 
-   const crossedHoop=previousBallZ>-10.15&&ball.position.z<=-10.15;
+   if(!pendingShotMade&&!rimTouched){
 
-   if(crossedHoop&&ballVelocity.z<0&&ballVelocity.y<0&&
+    const dx=ball.position.x;
 
-      Math.abs(ball.position.x)<.37&&ball.position.y<3.72&&ball.position.y>3.15&&
+    const dz=ball.position.z-hoopZ;
 
-      scoreCooldown<=0&&pendingShotMade){
+    const radial=Math.sqrt(dx*dx+dz*dz);
 
-    score+=2;updateScores();scoreCooldown=1.2;
+    const rimDistance=Math.sqrt(
 
-    toast('BUCKET! +2');resetBall();
+     Math.pow(radial-.48,2)+
+
+     Math.pow(ball.position.y-3.58,2)
+
+    );
+
+    if(rimDistance<.265){
+
+     rimTouched=true;
+
+     const nx=radial>.001?dx/radial:1;
+
+     const nz=radial>.001?dz/radial:0;
+
+     ballVelocity.x+=nx*2.2;
+
+     ballVelocity.z+=nz*2.2;
+
+     ballVelocity.y=Math.max(ballVelocity.y,1.1);
+
+    }
+
+   }
+
+   // Score based on the exact crossing position.
+
+   if(crossedHoop&&pendingShotMade&&
+
+      ballVelocity.z<0&&ballVelocity.y<0&&
+
+      Math.abs(crossingX)<.26&&
+
+      crossingY<3.75&&crossingY>3.15&&
+
+      scoreCooldown<=0){
+
+    score+=2;
+
+    updateScores();
+
+    scoreCooldown=1.2;
+
+    toast('BUCKET! +2');
+
+    resetBall();
 
    }else{
 
-    // Ground bounce.
-
     if(ball.position.y<.23&&ball.position.z>-10.1){
 
-     ball.position.y=.23;ballVelocity.y*=-.55;ballVelocity.x*=.8;ballVelocity.z*=.8;
+     ball.position.y=.23;
+
+     ballVelocity.y*=-.55;
+
+     ballVelocity.x*=.8;
+
+     ballVelocity.z*=.8;
 
      if(Math.abs(ballVelocity.y)<1.3)ballVelocity.y=0;
 
@@ -1140,11 +1154,17 @@ function update(delta){
 
     if(ball.position.y<.24&&Math.abs(ballVelocity.y)<1.3){
 
-     resetTimer+=delta;if(resetTimer>1.2)resetBall();
+     resetTimer+=delta;
+
+     if(resetTimer>1.2)resetBall();
 
     }else resetTimer=0;
 
-    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)resetBall();
+    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20){
+
+     resetBall();
+
+    }
 
    }
 
@@ -1178,15 +1198,21 @@ function animate(){
 
  const delta=Math.min(clock.getDelta(),.035);
 
- update(delta);renderer.render(scene,camera);
+ update(delta);
+
+ renderer.render(scene,camera);
 
 }
 
-resetBall();animate();
+resetBall();
+
+animate();
 
 window.addEventListener('resize',()=>{
 
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ camera.aspect=innerWidth/innerHeight;
+
+ camera.updateProjectionMatrix();
 
  renderer.setSize(innerWidth,innerHeight);
 
