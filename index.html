@@ -56,7 +56,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 #pause{pointer-events:auto;position:absolute;top:15px;right:18px;background:#101820dd;border:1px solid #ffffff30;color:white;border-radius:9px;padding:9px 12px;font-weight:800;font-size:10px}
 
-#toast{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);background:#101820ed;border:1px solid #ffffff30;border-radius:10px;padding:12px 20px;font-size:17px;font-weight:900;opacity:0;transition:.2s;white-space:nowrap;text-shadow:0 2px 8px #000}
+#toast{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);background:#101820ed;border:1px solid #ffffff30;border-radius:12px;padding:15px 25px;font:900 27px 'Barlow Condensed';letter-spacing:2px;opacity:0;transition:.2s;white-space:nowrap;text-shadow:0 2px 8px #000}
 
 #toast.show{opacity:1}
 
@@ -67,6 +67,14 @@ button{cursor:pointer;touch-action:manipulation}
 #toast.early{color:#ffdf45}
 
 #toast.veryearly{color:#ff5757}
+
+#countdown{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;flex-direction:column;background:#07101880;pointer-events:none}
+
+#countdown.show{display:flex}
+
+#countdownNumber{font:900 125px/.9 'Barlow Condensed';color:var(--lime);text-shadow:0 5px 30px #000}
+
+#countdownLabel{font-size:15px;font-weight:900;letter-spacing:5px;margin-top:15px;text-shadow:0 3px 12px #000}
 
 #menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:15px;background:linear-gradient(110deg,#071018ed,#07101899);overflow:auto}
 
@@ -142,6 +150,8 @@ h1 span{color:var(--lime)}
 
  #meter{height:150px}
 
+ #countdownNumber{font-size:105px}
+
 }
 
 </style>
@@ -154,7 +164,13 @@ h1 span{color:var(--lime)}
 
 <div id="hud">
 
- <div class="topbar"><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
+ <div class="topbar">
+
+  <div class="brand">MINI <span>HOOPS</span></div>
+
+  <div class="tag">THE PARK · STREETBALL</div>
+
+ </div>
 
  <div id="scoreboard">
 
@@ -171,6 +187,14 @@ h1 span{color:var(--lime)}
  <button id="pause">MENU</button>
 
  <div id="toast"></div>
+
+</div>
+
+<div id="countdown">
+
+ <div id="countdownNumber">3</div>
+
+ <div id="countdownLabel">GET READY</div>
 
 </div>
 
@@ -432,9 +456,13 @@ function createPlayer(color){
 
 }
 
-const player=createPlayer(0x1d9b79);player.position.set(0,0,3.5);
+const player=createPlayer(0x1d9b79);
 
-const aiPlayer=createPlayer(0xd34d4d);aiPlayer.position.set(2,0,-1);
+player.position.set(0,0,3.5);
+
+const aiPlayer=createPlayer(0xd34d4d);
+
+aiPlayer.position.set(2,0,-1);
 
 aiPlayer.visible=false;
 
@@ -444,7 +472,9 @@ let mode=1,aiMode=false;
 
 function setMode(n){
 
- mode=n;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',Number(b.dataset.mode)===n));
+ mode=n;
+
+ document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',Number(b.dataset.mode)===n));
 
  document.querySelector('#modeLabel').textContent=`PARK RUN · ${n}v${n}`;
 
@@ -464,17 +494,37 @@ let ballOwner='home',shotBy='home',scoreCooldown=0,resetTimer=0;
 
 let pendingShotMade=true,rimTouched=false;
 
-let aiThink=0,aiShootTimer=1.5,aiTargetX=0,aiTargetZ=-2;
+let aiShootTimer=2.5;
 
 let playing=false,host=false,peer=null,roomCode='',connections=new Map(),playerId='',peerConnection=null;
 
+/* ROUND FLOW */
+
+const MATCH_TARGET=10;
+
+const ROUND_CELEBRATION=3;
+
+const ROUND_COUNTDOWN=3;
+
+let roundPhase='ready';
+
+let phaseTimer=0;
+
+let nextOwner='home';
+
+let matchOver=false;
+
 function toast(message,type=''){
 
- const el=document.querySelector('#toast');el.textContent=message;el.className='';el.classList.add('show');
+ const el=document.querySelector('#toast');
+
+ el.textContent=message;el.className='';el.classList.add('show');
 
  if(type)el.classList.add(type);
 
- clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1800);
+ clearTimeout(toast.timer);
+
+ toast.timer=setTimeout(()=>el.classList.remove('show'),1800);
 
 }
 
@@ -486,9 +536,35 @@ function updateScores(){
 
 }
 
+function placePlayers(){
+
+ player.position.set(0,0,3.5);
+
+ player.rotation.y=0;
+
+ aiPlayer.position.set(2,0,-1);
+
+ aiPlayer.rotation.y=0;
+
+ for(const p of remotePlayers.values()){
+
+  p.mesh.position.set(p.x,0,p.z);
+
+ }
+
+}
+
 function resetBall(owner=ballOwner){
 
- ballOwner=owner;ballHeld=true;ballFlying=false;resetTimer=0;rimTouched=false;
+ ballOwner=owner;
+
+ ballHeld=true;
+
+ ballFlying=false;
+
+ resetTimer=0;
+
+ rimTouched=false;
 
  ballVelocity.set(0,0,0);
 
@@ -498,17 +574,155 @@ function resetBall(owner=ballOwner){
 
 }
 
-function giveBall(owner){
+function beginScoredRound(shooter){
 
- ballOwner=owner;resetBall(owner);
+ if(roundPhase!=='live')return;
 
- if(owner==='home')toast('YOUR BALL');
+ if(shooter==='home'){
 
- else toast('OPPONENT BALL');
+  score+=2;
+
+  toast('YOU WIN!');
+
+ }else{
+
+  opponentScore+=2;
+
+  toast('OPPONENT WIN!');
+
+ }
+
+ updateScores();
+
+ charging=false;
+
+ meterBox.classList.remove('visible');
+
+ ballHeld=false;
+
+ ballFlying=false;
+
+ ballVelocity.set(0,0,0);
+
+ roundPhase='celebration';
+
+ phaseTimer=ROUND_CELEBRATION;
+
+ nextOwner=shooter==='home'?'ai':'home';
+
+ if(score>=MATCH_TARGET||opponentScore>=MATCH_TARGET){
+
+  matchOver=true;
+
+ }
 
 }
 
-const meterBox=document.querySelector('#meterBox'),meterFill=document.querySelector('#meterFill'),meterHint=document.querySelector('#meterHint');
+function beginPossessionCountdown(){
+
+ placePlayers();
+
+ resetBall(nextOwner);
+
+ if(nextOwner==='home')toast('YOUR BALL');
+
+ else toast('OPPONENT BALL');
+
+ roundPhase='countdown';
+
+ phaseTimer=ROUND_COUNTDOWN;
+
+ const overlay=document.querySelector('#countdown');
+
+ overlay.classList.add('show');
+
+ document.querySelector('#countdownNumber').textContent='3';
+
+ document.querySelector('#countdownLabel').textContent='GET READY';
+
+}
+
+function updateRoundFlow(delta){
+
+ if(roundPhase==='live')return false;
+
+ phaseTimer-=delta;
+
+ if(roundPhase==='celebration'){
+
+  if(phaseTimer<=0){
+
+   if(matchOver){
+
+    roundPhase='gameover';
+
+    document.querySelector('#countdown').classList.remove('show');
+
+    document.querySelector('#countdownNumber').textContent='';
+
+    document.querySelector('#countdownLabel').textContent='';
+
+    toast(score>=MATCH_TARGET?'YOU WIN THE GAME!':'OPPONENT WINS THE GAME!');
+
+    document.querySelector('#status').textContent='MATCH FINISHED';
+
+    phaseTimer=4;
+
+   }else{
+
+    beginPossessionCountdown();
+
+   }
+
+  }
+
+  return true;
+
+ }
+
+ if(roundPhase==='countdown'){
+
+  const number=Math.max(0,Math.ceil(phaseTimer));
+
+  document.querySelector('#countdownNumber').textContent=number===0?'GO!':String(number);
+
+  document.querySelector('#countdownLabel').textContent=number===0?'PLAY BALL!':'GET READY';
+
+  if(phaseTimer<=0){
+
+   roundPhase='live';
+
+   document.querySelector('#countdown').classList.remove('show');
+
+  }
+
+  return true;
+
+ }
+
+ if(roundPhase==='gameover'&&phaseTimer<=0){
+
+  playing=false;
+
+  roundPhase='ready';
+
+  document.querySelector('#menu').classList.remove('hidden');
+
+  document.querySelector('#status').textContent='MATCH FINISHED';
+
+  document.querySelector('#countdown').classList.remove('show');
+
+ }
+
+ return true;
+
+}
+
+const meterBox=document.querySelector('#meterBox');
+
+const meterFill=document.querySelector('#meterFill');
+
+const meterHint=document.querySelector('#meterHint');
 
 let charging=false,chargeStart=0,chargeValue=0;
 
@@ -516,9 +730,17 @@ const meterCycleDuration=1400;
 
 function startCharge(){
 
- if(!playing||charging||!ballHeld||ballOwner!=='home')return;
+ if(!playing||roundPhase!=='live'||charging||!ballHeld||ballOwner!=='home')return;
 
- charging=true;chargeStart=performance.now();chargeValue=0;meterFill.style.height='0%';meterBox.classList.add('visible');
+ charging=true;
+
+ chargeStart=performance.now();
+
+ chargeValue=0;
+
+ meterFill.style.height='0%';
+
+ meterBox.classList.add('visible');
 
 }
 
@@ -528,7 +750,9 @@ function updateMeter(){
 
  const cycle=((performance.now()-chargeStart)%meterCycleDuration)/meterCycleDuration;
 
- chargeValue=cycle<.5?cycle*2:2-cycle*2;meterFill.style.height=`${chargeValue*100}%`;
+ chargeValue=cycle<.5?cycle*2:2-cycle*2;
+
+ meterFill.style.height=`${chargeValue*100}%`;
 
  meterHint.textContent=chargeValue>=.97?'PERFECT!':chargeValue>=.8?'GOOD!':chargeValue>=.35?'EARLY':'VERY EARLY';
 
@@ -536,15 +760,27 @@ function updateMeter(){
 
 function finishCharge(){
 
- if(!charging)return;updateMeter();charging=false;meterBox.classList.remove('visible');shootBall(chargeValue);
+ if(!charging)return;
+
+ updateMeter();
+
+ charging=false;
+
+ meterBox.classList.remove('visible');
+
+ if(roundPhase==='live')shootBall(chargeValue,'home');
 
 }
 
 function shootBall(power,shooter='home'){
 
- if(!ballHeld)return;
+ if(!ballHeld||roundPhase!=='live')return;
 
- ballHeld=false;ballFlying=true;shotBy=shooter;
+ ballHeld=false;
+
+ ballFlying=true;
+
+ shotBy=shooter;
 
  let probability,label,type;
 
@@ -568,43 +804,45 @@ function shootBall(power,shooter='home'){
 
  let missX=0,missY=0;
 
- if(!made){missX=(Math.random()<.5?-1:1)*(.35+Math.random()*.55);missY=(Math.random()-.5)*.2;}
+ if(!made){
+
+  missX=(Math.random()<.5?-1:1)*(.35+Math.random()*.55);
+
+  missY=(Math.random()-.5)*.2;
+
+ }
 
  const target=new THREE.Vector3(missX,3.58+missY,-10.15);
 
- const direction=target.clone().sub(ball.position),flightTime=1.05;
+ const direction=target.clone().sub(ball.position);
 
- ballVelocity.copy(direction).multiplyScalar(1/flightTime);ballVelocity.y+=4.9*flightTime;
+ const flightTime=1.05;
 
- pendingShotMade=made;rimTouched=false;
+ ballVelocity.copy(direction).multiplyScalar(1/flightTime);
 
-}
+ ballVelocity.y+=4.9*flightTime;
 
-function updateScore(shooter){
+ pendingShotMade=made;
 
- if(shooter==='home'){score+=2;toast('YOUR BALL');}
-
- else{opponentScore+=2;toast('OPPONENT BALL');}
-
- updateScores();scoreCooldown=1.2;
-
- giveBall(shooter==='home'?'ai':'home');
+ rimTouched=false;
 
 }
 
 function aiUpdate(delta){
 
- if(!aiMode||!playing)return;
+ if(!aiMode||!playing||roundPhase!=='live')return;
 
  if(ballOwner==='ai'&&ballHeld){
 
   aiShootTimer-=delta;
 
-  const desiredX=THREE.MathUtils.clamp(aiTargetX,-5.5,5.5);
+  const desiredX=0;
 
-  const desiredZ=aiTargetZ;
+  const desiredZ=-3;
 
-  const dx=desiredX-aiPlayer.position.x,dz=desiredZ-aiPlayer.position.z;
+  const dx=desiredX-aiPlayer.position.x;
+
+  const dz=desiredZ-aiPlayer.position.z;
 
   const dist=Math.hypot(dx,dz);
 
@@ -622,19 +860,25 @@ function aiUpdate(delta){
 
   if(aiShootTimer<=0&&dist<1.2){
 
-   shootBall(.82,'ai');aiShootTimer=3.5+Math.random()*2;
+   shootBall(.98,'ai');
+
+   aiShootTimer=3.5+Math.random()*2;
 
   }
 
  }else if(ballOwner==='home'&&ballHeld){
 
-  const dx=player.position.x-aiPlayer.position.x,dz=player.position.z-aiPlayer.position.z;
+  const dx=player.position.x-aiPlayer.position.x;
+
+  const dz=player.position.z-aiPlayer.position.z;
 
   const dist=Math.hypot(dx,dz);
 
   if(dist>1.5){
 
-   aiPlayer.position.x+=dx/dist*3*delta;aiPlayer.position.z+=dz/dist*3*delta;
+   aiPlayer.position.x+=dx/dist*3*delta;
+
+   aiPlayer.position.z+=dz/dist*3*delta;
 
   }
 
@@ -642,11 +886,19 @@ function aiUpdate(delta){
 
  }else if(ballFlying){
 
-  const dx=ball.position.x-aiPlayer.position.x,dz=ball.position.z-aiPlayer.position.z;
+  const dx=ball.position.x-aiPlayer.position.x;
+
+  const dz=ball.position.z-aiPlayer.position.z;
 
   const dist=Math.hypot(dx,dz);
 
-  if(dist>1.1){aiPlayer.position.x+=dx/dist*2.5*delta;aiPlayer.position.z+=dz/dist*2.5*delta;}
+  if(dist>1.1){
+
+   aiPlayer.position.x+=dx/dist*2.5*delta;
+
+   aiPlayer.position.z+=dz/dist*2.5*delta;
+
+  }
 
  }
 
@@ -676,13 +928,23 @@ function setupConnection(conn){
 
  connections.set(conn.peer,conn);
 
- conn.on('open',()=>{addRemotePlayer(conn.peer);conn.send({type:'welcome',mode,x:player.position.x,z:player.position.z});updateRoomMessage('PLAYER CONNECTED: '+connections.size);});
+ conn.on('open',()=>{
+
+  addRemotePlayer(conn.peer);
+
+  conn.send({type:'welcome',mode,x:player.position.x,z:player.position.z});
+
+  updateRoomMessage('PLAYER CONNECTED: '+connections.size);
+
+ });
 
  conn.on('data',data=>{
 
   if(data.type==='position'){
 
-   const p=remotePlayers.get(conn.peer);if(p){p.x=data.x;p.z=data.z;}
+   const p=remotePlayers.get(conn.peer);
+
+   if(p){p.x=data.x;p.z=data.z;}
 
    broadcast({type:'player',id:conn.peer,x:data.x,z:data.z});
 
@@ -692,7 +954,17 @@ function setupConnection(conn){
 
  });
 
- conn.on('close',()=>{connections.delete(conn.peer);const p=remotePlayers.get(conn.peer);if(p){scene.remove(p.mesh);remotePlayers.delete(conn.peer);}updateRoomMessage('PLAYER LEFT');});
+ conn.on('close',()=>{
+
+  connections.delete(conn.peer);
+
+  const p=remotePlayers.get(conn.peer);
+
+  if(p){scene.remove(p.mesh);remotePlayers.delete(conn.peer);}
+
+  updateRoomMessage('PLAYER LEFT');
+
+ });
 
 }
 
@@ -700,11 +972,29 @@ document.querySelector('#createRoom').addEventListener('click',()=>{
 
  if(!window.Peer){updateRoomMessage('PeerJS did not load.');return;}
 
- if(peer)peer.destroy();roomCode=randomCode();host=true;peer=new Peer('minihoops-'+roomCode);
+ if(peer)peer.destroy();
 
- peer.on('open',id=>{playerId=id;document.querySelector('#copyCode').classList.remove('hidden');document.querySelector('#copyCode').textContent='COPY CODE: '+roomCode;updateRoomMessage('YOUR ROOM CODE: '+roomCode);});
+ roomCode=randomCode();
 
- peer.on('connection',setupConnection);peer.on('error',err=>updateRoomMessage('Room error: '+err.type));
+ host=true;
+
+ peer=new Peer('minihoops-'+roomCode);
+
+ peer.on('open',id=>{
+
+  playerId=id;
+
+  document.querySelector('#copyCode').classList.remove('hidden');
+
+  document.querySelector('#copyCode').textContent='COPY CODE: '+roomCode;
+
+  updateRoomMessage('YOUR ROOM CODE: '+roomCode);
+
+ });
+
+ peer.on('connection',setupConnection);
+
+ peer.on('error',err=>updateRoomMessage('Room error: '+err.type));
 
 });
 
@@ -718,7 +1008,9 @@ document.querySelector('#copyCode').addEventListener('click',async()=>{
 
 document.querySelector('#joinRoom').addEventListener('click',()=>{
 
- const field=document.querySelector('#roomCode');field.classList.remove('hidden');
+ const field=document.querySelector('#roomCode');
+
+ field.classList.remove('hidden');
 
  const code=field.value.trim().toUpperCase();
 
@@ -726,19 +1018,41 @@ document.querySelector('#joinRoom').addEventListener('click',()=>{
 
  if(!window.Peer){updateRoomMessage('PeerJS did not load.');return;}
 
- if(peer)peer.destroy();host=false;peer=new Peer();
+ if(peer)peer.destroy();
+
+ host=false;
+
+ peer=new Peer();
 
  peer.on('open',id=>{
 
-  playerId=id;peerConnection=peer.connect('minihoops-'+code,{reliable:true});
+  playerId=id;
 
-  peerConnection.on('open',()=>{updateRoomMessage('CONNECTED TO ROOM '+code);document.querySelector('#status').textContent='CONNECTED ROOM '+code;addRemotePlayer('HOST');});
+  peerConnection=peer.connect('minihoops-'+code,{reliable:true});
+
+  peerConnection.on('open',()=>{
+
+   updateRoomMessage('CONNECTED TO ROOM '+code);
+
+   document.querySelector('#status').textContent='CONNECTED ROOM '+code;
+
+   addRemotePlayer('HOST');
+
+  });
 
   peerConnection.on('data',data=>{
 
    if(data.type==='welcome')setMode(data.mode);
 
-   if(data.type==='player'){let p=remotePlayers.get(data.id);if(!p){addRemotePlayer(data.id);p=remotePlayers.get(data.id);}p.x=data.x;p.z=data.z;}
+   if(data.type==='player'){
+
+    let p=remotePlayers.get(data.id);
+
+    if(!p){addRemotePlayer(data.id);p=remotePlayers.get(data.id);}
+
+    p.x=data.x;p.z=data.z;
+
+   }
 
   });
 
@@ -752,21 +1066,47 @@ document.querySelector('#joinRoom').addEventListener('click',()=>{
 
 function startGame(useAI=false){
 
- aiMode=useAI;playing=true;
+ aiMode=useAI;
+
+ playing=true;
+
+ matchOver=false;
+
+ roundPhase='ready';
+
+ phaseTimer=0;
 
  document.querySelector('#menu').classList.add('hidden');
 
+ document.querySelector('#countdown').classList.remove('show');
+
  aiPlayer.visible=aiMode;
 
- score=0;opponentScore=0;updateScores();
+ score=0;
 
- player.position.set(0,0,3.5);aiPlayer.position.set(2,0,-1);
+ opponentScore=0;
 
- aiShootTimer=2.5;ballOwner='home';resetBall('home');
+ updateScores();
+
+ placePlayers();
+
+ aiShootTimer=2.5;
+
+ nextOwner='home';
+
+ resetBall('home');
+
+ roundPhase='countdown';
+
+ phaseTimer=ROUND_COUNTDOWN;
+
+ document.querySelector('#countdown').classList.add('show');
+
+ document.querySelector('#countdownNumber').textContent='3';
+
+ document.querySelector('#countdownLabel').textContent='GET READY';
 
  document.querySelector('#status').textContent=aiMode?'PLAYING VS AI BOT':host?'HOST ROOM: '+roomCode:peerConnection?'PRIVATE ROOM':'PRACTICE PARK';
-
- toast(aiMode?'AI OPPONENT READY!':'WELCOME TO THE PARK!');
 
 }
 
@@ -776,7 +1116,17 @@ document.querySelector('#playAI').addEventListener('click',()=>startGame(true));
 
 document.querySelector('#pause').addEventListener('click',()=>{
 
- playing=false;charging=false;meterBox.classList.remove('visible');document.querySelector('#menu').classList.remove('hidden');
+ playing=false;
+
+ charging=false;
+
+ meterBox.classList.remove('visible');
+
+ document.querySelector('#countdown').classList.remove('show');
+
+ roundPhase='ready';
+
+ document.querySelector('#menu').classList.remove('hidden');
 
 });
 
@@ -792,13 +1142,33 @@ window.addEventListener('keydown',event=>{
 
 });
 
-window.addEventListener('keyup',event=>{keys[event.code]=false;if(event.code==='Space')finishCharge();});
+window.addEventListener('keyup',event=>{
 
-window.addEventListener('blur',()=>{keys.Space=false;if(charging)finishCharge();});
+ keys[event.code]=false;
+
+ if(event.code==='Space')finishCharge();
+
+});
+
+window.addEventListener('blur',()=>{
+
+ keys.Space=false;
+
+ if(charging)finishCharge();
+
+});
 
 const shootButton=document.querySelector('#shoot');
 
-shootButton.addEventListener('pointerdown',event=>{event.preventDefault();shootButton.setPointerCapture(event.pointerId);startCharge();});
+shootButton.addEventListener('pointerdown',event=>{
+
+ event.preventDefault();
+
+ shootButton.setPointerCapture(event.pointerId);
+
+ startCharge();
+
+});
 
 shootButton.addEventListener('pointerup',event=>{event.preventDefault();finishCharge();});
 
@@ -806,7 +1176,15 @@ shootButton.addEventListener('pointercancel',finishCharge);
 
 shootButton.addEventListener('lostpointercapture',()=>{if(charging)finishCharge();});
 
-function passBall(){if(!playing)return;if(mode===1){toast('NO TEAMMATE IN 1v1');return;}toast('PASS!');}
+function passBall(){
+
+ if(!playing||roundPhase!=='live')return;
+
+ if(mode===1){toast('NO TEAMMATE IN 1v1');return;}
+
+ toast('PASS!');
+
+}
 
 document.querySelector('#pass').addEventListener('pointerdown',passBall);
 
@@ -814,7 +1192,15 @@ const stick=document.querySelector('#stick'),knob=document.querySelector('#knob'
 
 let stickPointer=null,mobileX=0,mobileZ=0;
 
-stick.addEventListener('pointerdown',event=>{stickPointer=event.pointerId;stick.setPointerCapture(event.pointerId);moveStick(event);});
+stick.addEventListener('pointerdown',event=>{
+
+ stickPointer=event.pointerId;
+
+ stick.setPointerCapture(event.pointerId);
+
+ moveStick(event);
+
+});
 
 stick.addEventListener('pointermove',event=>{if(event.pointerId===stickPointer)moveStick(event);});
 
@@ -822,31 +1208,59 @@ function moveStick(event){
 
  const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
 
- let dx=event.clientX-cx,dy=event.clientY-cy;const length=Math.hypot(dx,dy),max=36;
+ let dx=event.clientX-cx,dy=event.clientY-cy;
+
+ const length=Math.hypot(dx,dy),max=36;
 
  if(length>max){dx=dx/length*max;dy=dy/length*max;}
 
- mobileX=dx/max;mobileZ=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`;
+ mobileX=dx/max;mobileZ=dy/max;
+
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
 
 }
 
-function releaseStick(){stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';}
+function releaseStick(){
 
-stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+ stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';
 
-const clock=new THREE.Clock();let elapsed=0;
+}
+
+stick.addEventListener('pointerup',releaseStick);
+
+stick.addEventListener('pointercancel',releaseStick);
+
+const clock=new THREE.Clock();
+
+let elapsed=0;
 
 function update(delta){
 
- elapsed+=delta;if(charging)updateMeter();
+ elapsed+=delta;
 
- if(playing){
+ if(playing&&roundPhase!=='live'){
+
+  updateRoundFlow(delta);
+
+  camera.position.lerp(new THREE.Vector3(0,14.5,22),delta*2.5);
+
+  camera.lookAt(0,0,2);
+
+  return;
+
+ }
+
+ if(charging)updateMeter();
+
+ if(playing&&roundPhase==='live'){
 
   let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
 
   let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
 
-  const length=Math.hypot(x,z);if(length>1){x/=length;z/=length;}
+  const length=Math.hypot(x,z);
+
+  if(length>1){x/=length;z/=length;}
 
   const speed=keys.ShiftLeft||keys.ShiftRight?7.2:5;
 
@@ -868,15 +1282,29 @@ function update(delta){
 
    const old=ball.position.clone();
 
-   ballVelocity.y-=9.81*delta;ball.position.addScaledVector(ballVelocity,delta);
+   ballVelocity.y-=9.81*delta;
 
-   ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
+   ball.position.addScaledVector(ballVelocity,delta);
 
-   const hoopZ=-10.15,crossed=old.z>hoopZ&&ball.position.z<=hoopZ;
+   ball.rotation.x+=delta*7;
+
+   ball.rotation.z+=delta*5;
+
+   const hoopZ=-10.15;
+
+   const crossed=old.z>hoopZ&&ball.position.z<=hoopZ;
 
    let cx=ball.position.x,cy=ball.position.y;
 
-   if(crossed){const t=(hoopZ-old.z)/(ball.position.z-old.z);cx=THREE.MathUtils.lerp(old.x,ball.position.x,t);cy=THREE.MathUtils.lerp(old.y,ball.position.y,t);}
+   if(crossed){
+
+    const t=(hoopZ-old.z)/(ball.position.z-old.z);
+
+    cx=THREE.MathUtils.lerp(old.x,ball.position.x,t);
+
+    cy=THREE.MathUtils.lerp(old.y,ball.position.y,t);
+
+   }
 
    if(!pendingShotMade&&!rimTouched){
 
@@ -884,29 +1312,43 @@ function update(delta){
 
     if(Math.hypot(radial-.48,ball.position.y-3.58)<.265){
 
-     rimTouched=true;ballVelocity.x+=ball.position.x>=0?2.2:-2.2;ballVelocity.y=Math.max(ballVelocity.y,1.1);
+     rimTouched=true;
+
+     ballVelocity.x+=ball.position.x>=0?2.2:-2.2;
+
+     ballVelocity.y=Math.max(ballVelocity.y,1.1);
 
     }
 
    }
 
-   if(crossed&&pendingShotMade&&ballVelocity.z<0&&ballVelocity.y<0&&Math.abs(cx)<.26&&cy<3.75&&cy>3.15&&scoreCooldown<=0){
+   if(crossed&&pendingShotMade&&ballVelocity.z<0&&ballVelocity.y<0&&Math.abs(cx)<.26&&cy<3.75&&cy>3.15){
 
-    updateScore(shotBy);
+    beginScoredRound(shotBy);
 
    }else{
 
     if(ball.position.y<.23&&ball.position.z>-10.1){
 
-     ball.position.y=.23;ballVelocity.y*=-.55;ballVelocity.x*=.8;ballVelocity.z*=.8;
+     ball.position.y=.23;
+
+     ballVelocity.y*=-.55;
+
+     ballVelocity.x*=.8;
+
+     ballVelocity.z*=.8;
 
      if(Math.abs(ballVelocity.y)<1.3)ballVelocity.y=0;
 
     }
 
-    if(ball.position.y<.24&&Math.abs(ballVelocity.y)<1.3){resetTimer+=delta;if(resetTimer>1.2)resetBall(ballOwner);}
+    if(ball.position.y<.24&&Math.abs(ballVelocity.y)<1.3){
 
-    else resetTimer=0;
+     resetTimer+=delta;
+
+     if(resetTimer>1.2)resetBall(ballOwner);
+
+    }else resetTimer=0;
 
     if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)resetBall(ballOwner);
 
@@ -920,13 +1362,13 @@ function update(delta){
 
   for(const p of remotePlayers.values()){
 
-   p.mesh.position.x+=(p.x-p.mesh.position.x)*delta*8;p.mesh.position.z+=(p.z-p.mesh.position.z)*delta*8;
+   p.mesh.position.x+=(p.x-p.mesh.position.x)*delta*8;
+
+   p.mesh.position.z+=(p.z-p.mesh.position.z)*delta*8;
 
   }
 
  }
-
- if(scoreCooldown>0)scoreCooldown-=delta;
 
  camera.position.lerp(new THREE.Vector3(player.position.x*.4,14.5,22+player.position.z*.2),delta*2.5);
 
@@ -934,13 +1376,29 @@ function update(delta){
 
 }
 
-function animate(){requestAnimationFrame(animate);const delta=Math.min(clock.getDelta(),.035);update(delta);renderer.render(scene,camera);}
+function animate(){
 
-resetBall();animate();
+ requestAnimationFrame(animate);
+
+ const delta=Math.min(clock.getDelta(),.035);
+
+ update(delta);
+
+ renderer.render(scene,camera);
+
+}
+
+resetBall();
+
+animate();
 
 window.addEventListener('resize',()=>{
 
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
 
 });
 
