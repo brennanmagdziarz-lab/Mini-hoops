@@ -70,6 +70,8 @@ button{cursor:pointer;touch-action:manipulation}
 
 #toast.veryearly{color:#ff5757}
 
+#toast.mustclear{color:#ff3030;border-color:#ff3030;background:#200707ed;text-shadow:0 0 12px #ff3030}
+
 #countdown{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;flex-direction:column;background:#07101880;pointer-events:none}
 
 #countdown.show{display:flex}
@@ -118,8 +120,6 @@ h1 span{color:var(--lime)}
 
 .difficultyButton{padding:13px 5px;border-radius:10px;border:1px solid #ffffff35;background:#ffffff0c;color:white;font-weight:900}
 
-.difficultyButton .emoji{display:block;font-size:25px;margin-bottom:8px}
-
 .difficultyButton small{display:block;color:#aab5bd;font-size:9px;margin-top:5px}
 
 .difficultyButton.active{background:var(--lime);color:#101820;border-color:var(--lime)}
@@ -166,27 +166,27 @@ h1 span{color:var(--lime)}
 
 @media(max-width:700px){
 
- #mobileControls{display:block}
+#mobileControls{display:block}
 
- #pause{top:12px;right:12px}
+#pause{top:12px;right:12px}
 
- .brand{font-size:27px}
+.brand{font-size:27px}
 
- #scoreboard{top:60px}
+#scoreboard{top:60px}
 
- #modeLabel{top:112px}
+#modeLabel{top:112px}
 
- #status{top:135px}
+#status{top:135px}
 
- .card{padding:21px}
+.card{padding:21px}
 
- #meterBox{right:12px;top:48%;width:65px;padding:10px 7px}
+#meterBox{right:12px;top:48%;width:65px;padding:10px 7px}
 
- #meter{height:150px}
+#meter{height:150px}
 
- #countdownNumber{font-size:105px}
+#countdownNumber{font-size:105px}
 
- #dashAbility{right:28px;bottom:145px;width:68px;height:68px}
+#dashAbility{right:28px;bottom:145px;width:68px;height:68px}
 
 }
 
@@ -200,23 +200,23 @@ h1 span{color:var(--lime)}
 
 <div id="hud">
 
- <div class="topbar"><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
+<div class="topbar"><div class="brand">MINI <span>HOOPS</span></div><div class="tag">THE PARK · STREETBALL</div></div>
 
- <div id="scoreboard">
+<div id="scoreboard">
 
-  <div class="score"><small>PLAYER 1</small><strong id="homeScore">00</strong></div>
+<div class="score"><small>PLAYER 1</small><strong id="homeScore">00</strong></div>
 
-  <div class="score"><small>PLAYER 2</small><strong id="awayScore">00</strong></div>
+<div class="score"><small>PLAYER 2</small><strong id="awayScore">00</strong></div>
 
- </div>
+</div>
 
- <div id="modeLabel">PARK · 1v1</div>
+<div id="modeLabel">PARK · 1v1</div>
 
- <div id="status">PRACTICE PARK</div>
+<div id="status">PRACTICE PARK</div>
 
- <button id="pause">MENU</button>
+<button id="pause">MENU</button>
 
- <div id="toast"></div>
+<div id="toast"></div>
 
 </div>
 
@@ -232,67 +232,67 @@ h1 span{color:var(--lime)}
 
 <div id="menu">
 
- <div class="card">
+<div class="card">
 
-  <div class="eyebrow">WELCOME TO THE PARK</div>
+<div class="eyebrow">WELCOME TO THE PARK</div>
 
-  <h1>MINI<br><span>HOOPS.</span></h1>
+<h1>MINI<br><span>HOOPS.</span></h1>
 
-  <p class="description">One park. One hoop. Pick your squad and own the blacktop.</p>
+<p class="description">One park. One hoop. Pick your squad and own the blacktop.</p>
 
-  <div class="sectionTitle">SELECT GAME MODE</div>
+<div class="sectionTitle">SELECT GAME MODE</div>
 
-  <div class="modes">
+<div class="modes">
 
-   <button class="mode active" data-mode="1">1v1<small>DUEL</small></button>
+<button class="mode active" data-mode="1">1v1<small>DUEL</small></button>
 
-   <button class="mode" data-mode="2">2v2<small>DUOS</small></button>
+<button class="mode" data-mode="2">2v2<small>DUOS</small></button>
 
-   <button class="mode" data-mode="3">3v3<small>TRIOS</small></button>
+<button class="mode" data-mode="3">3v3<small>TRIOS</small></button>
 
-   <button class="mode" data-mode="4">4v4<small>SQUAD</small></button>
+<button class="mode" data-mode="4">4v4<small>SQUAD</small></button>
 
-   <button class="mode" data-mode="5">5v5<small>FULL</small></button>
+<button class="mode" data-mode="5">5v5<small>FULL</small></button>
 
-  </div>
+</div>
 
-  <button class="mainButton" id="practice">PLAY PRACTICE</button>
+<button class="mainButton" id="practice">PLAY PRACTICE</button>
 
-  <button class="secondaryButton" id="playAI">PLAY VS AI BOT</button>
+<button class="secondaryButton" id="playAI">PLAY VS AI BOT</button>
 
-  <div id="difficultyPanel" class="difficultyPanel hidden">
+<div id="difficultyPanel" class="difficultyPanel hidden">
 
-   <div class="sectionTitle" style="margin-top:0">CHOOSE AI DIFFICULTY</div>
+<div class="sectionTitle" style="margin-top:0">CHOOSE AI DIFFICULTY</div>
 
-   <div class="difficultyOptions">
+<div class="difficultyOptions">
 
-    <button class="difficultyButton" data-difficulty="easy">😃<br>EASY</button>
+<button class="difficultyButton" data-difficulty="easy">😃<br>EASY</button>
 
-    <button class="difficultyButton active" data-difficulty="medium">😤<br>MEDIUM</button>
+<button class="difficultyButton active" data-difficulty="medium">😤<br>MEDIUM</button>
 
-    <button class="difficultyButton" data-difficulty="hard">💀<br>HARD</button>
+<button class="difficultyButton" data-difficulty="hard">💀<br>HARD</button>
 
-   </div>
+</div>
 
-   <button class="mainButton" id="startAIMatch">START MATCH</button>
+<button class="mainButton" id="startAIMatch">START MATCH</button>
 
-   <button class="secondaryButton" id="backToMenu">BACK</button>
+<button class="secondaryButton" id="backToMenu">BACK</button>
 
-  </div>
+</div>
 
-  <div class="sectionTitle">PLAY WITH FRIENDS · ONLINE 1v1</div>
+<div class="sectionTitle">PLAY WITH FRIENDS · ONLINE 1v1</div>
 
-  <button class="secondaryButton" id="createRoom">CREATE PRIVATE ROOM</button>
+<button class="secondaryButton" id="createRoom">CREATE PRIVATE ROOM</button>
 
-  <input class="input hidden" id="roomCode" maxlength="6" inputmode="numeric" placeholder="6-DIGIT ROOM CODE">
+<input class="input hidden" id="roomCode" maxlength="6" inputmode="numeric" placeholder="6-DIGIT ROOM CODE">
 
-  <button class="secondaryButton" id="joinRoom">JOIN WITH CODE</button>
+<button class="secondaryButton" id="joinRoom">JOIN WITH CODE</button>
 
-  <button class="secondaryButton hidden" id="copyCode">COPY ROOM CODE</button>
+<button class="secondaryButton hidden" id="copyCode">COPY ROOM CODE</button>
 
-  <p class="description" id="roomMessage">Create a room and share the code with your friend.</p>
+<p class="description" id="roomMessage">Create a room and share the code with your friend.</p>
 
- </div>
+</div>
 
 </div>
 
@@ -301,8 +301,6 @@ h1 span{color:var(--lime)}
 <script type="module">
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-/* SCENE */
 
 const scene=new THREE.Scene();
 
@@ -342,15 +340,25 @@ function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
 
 function cylinder(r,h,m,x,y,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
 
-function floor(w,d,m,x=0,z=0,y=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o)}
+function floor(w,d,m,x=0,z=0,y=0){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o}
 
 const asphalt=mat(0x303a40),line=mat(0xf3f1e9),paint=mat(0x42525b);
 
-floor(100,100,mat(0x65746b),0,0,-.12);floor(20,28,asphalt);
+floor(100,100,mat(0x65746b),0,0,-.12);
+
+floor(20,28,asphalt);
 
 function strip(x,z,w,d,y=.025){box(w,.025,d,line,x,y,z)}
 
-strip(0,-11,14,.09);strip(0,11,14,.09);strip(-7,0,.09,22);strip(7,0,.09,22);strip(0,0,14,.07);
+strip(0,-11,14,.09);strip(0,11,14,.09);strip(-7,0,.09,22);strip(7,0,.09,22);
+
+const halfCourtLine=box(14,.045,.12,new THREE.MeshStandardMaterial({color:0xff1010,emissive:0xff0000,emissiveIntensity:0,transparent:true,opacity:.35}),0,.055,0);
+
+halfCourtLine.visible=false;
+
+const halfCourtGlow=box(14,.035,.32,new THREE.MeshBasicMaterial({color:0xff0000,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),0,.04,0);
+
+halfCourtGlow.visible=false;
 
 floor(4.8,5.2,paint,0,-8.3,.018);
 
@@ -384,17 +392,31 @@ const buildings=[mat(0x52616a),mat(0x46545c),mat(0x6b6258)];
 
 for(let i=0;i<10;i++){const h=9+(i%4)*2;box(4.5,h,3,buildings[i%3],-25+i*5.5,h/2,-23)}
 
-function createPlayer(color){const g=new THREE.Group();const skin=mat(0x98674b),jersey=mat(color),shorts=mat(0x202b36),shoes=mat(0xe8e8e3);const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.43,.9,12),jersey);torso.position.y=1.45;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.12;g.add(head);const sm=new THREE.Mesh(new THREE.CylinderGeometry(.4,.35,.42,12),shorts);sm.position.y=.8;g.add(sm);for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.48,.2),skin);leg.position.set(x,.45,0);g.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.38),shoes);shoe.position.set(x,.13,-.04);g.add(shoe)}for(const x of [-.43,.43]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),skin);arm.position.set(x,1.45,0);g.add(arm)}g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);return g}
+function createPlayer(color){
 
-const player=createPlayer(0x1d9b79);
+const g=new THREE.Group(),skin=mat(0x98674b),jersey=mat(color),shorts=mat(0x202b36),shoes=mat(0xe8e8e3);
 
-const opponent=createPlayer(0xd34d4d);
+const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.43,.9,12),jersey);torso.position.y=1.45;g.add(torso);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.12;g.add(head);
+
+const sm=new THREE.Mesh(new THREE.CylinderGeometry(.4,.35,.42,12),shorts);sm.position.y=.8;g.add(sm);
+
+for(const x of [-.2,.2]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.48,.2),skin);leg.position.set(x,.45,0);g.add(leg);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.38),shoes);shoe.position.set(x,.13,-.04);g.add(shoe)}
+
+for(const x of [-.43,.43]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),skin);arm.position.set(x,1.45,0);g.add(arm)}
+
+g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+
+scene.add(g);return g;
+
+}
+
+const player=createPlayer(0x1d9b79),opponent=createPlayer(0xd34d4d);
 
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,24,20),mat(0xd96c28,.8));ball.castShadow=true;scene.add(ball);
 
 const ballVelocity=new THREE.Vector3();
-
-/* GAME STATE */
 
 const $=s=>document.querySelector(s);
 
@@ -410,17 +432,19 @@ let ballOwner='p1',ballHeld=true,ballFlying=false,shotBy='p1',pendingShotMade=tr
 
 let missSettling=false,missTimer=0;
 
+let ballCleared=false;
+
+const CLEAR_LINE_Z=.15;
+
 let host=false,online=false,peer=null,connection=null,roomCode='',guestReady=false;
 
-let guestX=0,guestZ=0,guestCharge=null,lastStateSend=0,lastInputSend=0;
+let guestX=0,guestZ=0,lastStateSend=0,lastInputSend=0;
 
-let aiTarget=new THREE.Vector3(0,0,-3),aiTimer=0,aiShootTimer=3;
+let aiTarget=new THREE.Vector3(0,0,2),aiTimer=0,aiShootTimer=3;
 
 const WIN={x:0,z:3.5},LOSE={x:2,z:-1};
 
 let p1Spawn={...LOSE},p2Spawn={...WIN};
-
-const MATCH_TARGET=10;
 
 let dashRemaining=0,dashCooldown=0,dashDirection=new THREE.Vector3(0,0,-1);
 
@@ -454,33 +478,59 @@ function localMesh(){return localSide()==='p1'?player:opponent}
 
 function remoteMesh(){return localSide()==='p1'?opponent:player}
 
-function positions(){return {p1:{x:player.position.x,z:player.position.z},p2:{x:opponent.position.x,z:opponent.position.z}}}
-
 function placePlayers(){player.position.set(p1Spawn.x,0,p1Spawn.z);opponent.position.set(p2Spawn.x,0,p2Spawn.z);player.rotation.y=0;opponent.rotation.y=Math.PI}
 
-/* Reset also clears the missed-shot animation and restores normal ball size. */
+/* Ball possession and clear status */
 
 function resetBall(owner){
 
- ballOwner=owner;
+ballOwner=owner;ballHeld=true;ballFlying=false;missSettling=false;missTimer=0;resetTimer=0;
 
- ballHeld=true;
+ballVelocity.set(0,0,0);ball.scale.setScalar(1);
 
- ballFlying=false;
+const h=owner==='p1'?player:opponent;
 
- missSettling=false;
+ball.position.set(h.position.x+.32,1.2,h.position.z-.3);
 
- missTimer=0;
+ballCleared=h.position.z>=CLEAR_LINE_Z;
 
- resetTimer=0;
+}
 
- ballVelocity.set(0,0,0);
+function updateClearLine(delta){
 
- ball.scale.setScalar(1);
+const holder=ballOwner==='p1'?player:opponent;
 
- const h=owner==='p1'?player:owner==='p2'?opponent:player;
+if(ballHeld&&!ballCleared&&holder.position.z>=CLEAR_LINE_Z)ballCleared=true;
 
- ball.position.set(h.position.x+.32,1.2,h.position.z-.3);
+const warning=ballHeld&&!ballCleared;
+
+halfCourtLine.visible=warning;
+
+halfCourtGlow.visible=warning;
+
+if(warning){
+
+const pulse=(Math.sin(performance.now()*.004)+1)/2;
+
+const intensity=.25+pulse*.75;
+
+halfCourtLine.material.emissiveIntensity=.5+intensity*4.5;
+
+halfCourtLine.material.opacity=.35+pulse*.65;
+
+halfCourtGlow.material.opacity=.08+pulse*.48;
+
+halfCourtGlow.scale.y=1;
+
+}else{
+
+halfCourtLine.material.emissiveIntensity=0;
+
+halfCourtLine.material.opacity=.35;
+
+halfCourtGlow.material.opacity=0;
+
+}
 
 }
 
@@ -490,7 +540,7 @@ function startGame(useAI=false){aiMode=useAI;online=false;playing=true;matchOver
 
 $('#practice').onclick=()=>startGame(false);
 
-$('#startAIMatch').onclick=()=>{ $('#difficultyPanel').classList.add('hidden');startGame(true) };
+$('#startAIMatch').onclick=()=>{$('#difficultyPanel').classList.add('hidden');startGame(true)};
 
 function setRoomMessage(t){$('#roomMessage').textContent=t}
 
@@ -498,153 +548,119 @@ function randomCode(){return String(Math.floor(100000+Math.random()*900000))}
 
 function send(data){if(connection&&connection.open)connection.send(data)}
 
-/* Host sends the missed-shot animation state as part of the official game state. */
-
 function broadcastState(){
 
- if(!host||!connection||!connection.open)return;
+if(!host||!connection||!connection.open)return;
 
- const state={
+connection.send({
 
-  type:'state',
+type:'state',
 
-  p1:{x:player.position.x,z:player.position.z,ry:player.rotation.y},
+p1:{x:player.position.x,z:player.position.z,ry:player.rotation.y},
 
-  p2:{x:opponent.position.x,z:opponent.position.z,ry:opponent.rotation.y},
+p2:{x:opponent.position.x,z:opponent.position.z,ry:opponent.rotation.y},
 
-  ball:{x:ball.position.x,y:ball.position.y,z:ball.position.z},
+ball:{x:ball.position.x,y:ball.position.y,z:ball.position.z},
 
-  held:ballHeld,
+held:ballHeld,flying:ballFlying,owner:ballOwner,ballCleared,
 
-  flying:ballFlying,
+shotBy,pending:pendingShotMade,missSettling,missTimer,score,opponentScore,
 
-  owner:ballOwner,
+phase:roundPhase,phaseTimer,matchOver
 
-  shotBy,
-
-  pending:pendingShotMade,
-
-  missSettling,
-
-  missTimer,
-
-  score,
-
-  opponentScore,
-
-  phase:roundPhase,
-
-  phaseTimer,
-
-  matchOver
-
- };
-
- connection.send(state);
+});
 
 }
 
 function applyState(s){
 
- if(host||!s||s.type!=='state')return;
+if(host||!s||s.type!=='state')return;
 
- const own=localSide(),other=remoteSide();
+const own=localSide(),other=remoteSide(),ownData=s[own],otherData=s[other];
 
- const ownData=s[own],otherData=s[other];
+if(ownData){const m=localMesh();m.position.x=ownData.x;m.position.z=ownData.z;m.rotation.y=ownData.ry}
 
- if(ownData){const m=localMesh();m.position.x=ownData.x;m.position.z=ownData.z;m.rotation.y=ownData.ry}
+if(otherData){const m=remoteMesh();m.position.x=otherData.x;m.position.z=otherData.z;m.rotation.y=otherData.ry}
 
- if(otherData){const m=remoteMesh();m.position.x=otherData.x;m.position.z=otherData.z;m.rotation.y=otherData.ry}
+if(s.ball)ball.position.set(s.ball.x,s.ball.y,s.ball.z);
 
- if(s.ball)ball.position.set(s.ball.x,s.ball.y,s.ball.z);
+ballHeld=s.held;ballFlying=s.flying;ballOwner=s.owner;ballCleared=!!s.ballCleared;
 
- ballHeld=s.held;
+shotBy=s.shotBy;pendingShotMade=s.pending;missSettling=!!s.missSettling;missTimer=s.missTimer||0;
 
- ballFlying=s.flying;
+ball.scale.setScalar(missSettling?Math.max(.12,1-missTimer/3):1);
 
- ballOwner=s.owner;
+score=s.score;opponentScore=s.opponentScore;updateScores();
 
- shotBy=s.shotBy;
+if(roundPhase!==s.phase){roundPhase=s.phase;if(s.phase==='countdown')$('#countdown').classList.add('show');else $('#countdown').classList.remove('show')}
 
- pendingShotMade=s.pending;
+phaseTimer=s.phaseTimer;matchOver=s.matchOver;
 
- missSettling=!!s.missSettling;
-
- missTimer=s.missTimer||0;
-
- ball.scale.setScalar(missSettling?Math.max(.12,1-missTimer/3):1);
-
- score=s.score;opponentScore=s.opponentScore;updateScores();
-
- if(roundPhase!==s.phase){roundPhase=s.phase;if(s.phase==='countdown')$('#countdown').classList.add('show');else $('#countdown').classList.remove('show')}
-
- phaseTimer=s.phaseTimer;matchOver=s.matchOver;
-
- $('#countdownNumber').textContent=String(Math.max(0,Math.ceil(phaseTimer)));
+$('#countdownNumber').textContent=String(Math.max(0,Math.ceil(phaseTimer)));
 
 }
 
 function setupHostConnection(conn){
 
- if(connection&&connection.open){conn.on('open',()=>conn.close());return}
+if(connection&&connection.open){conn.on('open',()=>conn.close());return}
 
- connection=conn;
+connection=conn;
 
- conn.on('open',()=>{guestReady=true;online=true;aiMode=false;opponent.visible=true;setRoomMessage('PLAYER 2 CONNECTED!');$('#status').textContent='ONLINE · PLAYER 1 HOST';conn.send({type:'welcome',mode,hostX:player.position.x,hostZ:player.position.z})});
+conn.on('open',()=>{guestReady=true;online=true;aiMode=false;opponent.visible=true;setRoomMessage('PLAYER 2 CONNECTED!');$('#status').textContent='ONLINE · PLAYER 1 HOST';conn.send({type:'welcome',mode,hostX:player.position.x,hostZ:player.position.z})});
 
- conn.on('data',d=>{
+conn.on('data',d=>{
 
-  if(!d||typeof d!=='object')return;
+if(!d||typeof d!=='object')return;
 
-  if(d.type==='input'&&Number.isFinite(d.x)&&Number.isFinite(d.z)){
+if(d.type==='input'&&Number.isFinite(d.x)&&Number.isFinite(d.z)){
 
-   opponent.position.x=THREE.MathUtils.clamp(d.x,-6.3,6.3);opponent.position.z=THREE.MathUtils.clamp(d.z,-9.5,10.2);
+opponent.position.x=THREE.MathUtils.clamp(d.x,-6.3,6.3);opponent.position.z=THREE.MathUtils.clamp(d.z,-9.5,10.2);
 
-   if(Number.isFinite(d.ry))opponent.rotation.y=d.ry;
+if(Number.isFinite(d.ry))opponent.rotation.y=d.ry;
 
-  }
+}
 
-  if(d.type==='shoot'&&Number.isFinite(d.power)&&ballHeld&&ballOwner==='p2'&&roundPhase==='live')shootBall(d.power,'p2');
+if(d.type==='shoot'&&Number.isFinite(d.power)&&ballHeld&&ballOwner==='p2'&&roundPhase==='live')shootBall(d.power,'p2');
 
-  if(d.type==='dash'){}
+if(d.type==='ready'&&!playing)startOnlineMatch();
 
-  if(d.type==='ready'&&!playing)startOnlineMatch();
+});
 
- });
+conn.on('close',()=>{guestReady=false;online=false;playing=false;$('#menu').classList.remove('hidden');setRoomMessage('PLAYER 2 DISCONNECTED')});
 
- conn.on('close',()=>{guestReady=false;online=false;playing=false;$('#menu').classList.remove('hidden');setRoomMessage('PLAYER 2 DISCONNECTED')});
-
- conn.on('error',()=>setRoomMessage('Connection error. Try creating a new room.'));
+conn.on('error',()=>setRoomMessage('Connection error. Try creating a new room.'));
 
 }
 
 function startOnlineMatch(){
 
- if(!host||!connection||!connection.open)return;
+if(!host||!connection||!connection.open)return;
 
- online=true;aiMode=false;playing=true;matchOver=false;score=0;opponentScore=0;updateScores();p1Spawn={...LOSE};p2Spawn={...WIN};opponent.visible=true;placePlayers();resetBall('p1');startRound();$('#menu').classList.add('hidden');$('#status').textContent='ONLINE · PLAYER 1 HOST';
+online=true;aiMode=false;playing=true;matchOver=false;score=0;opponentScore=0;updateScores();
 
- broadcastState();
+p1Spawn={...LOSE};p2Spawn={...WIN};opponent.visible=true;placePlayers();resetBall('p1');startRound();
+
+$('#menu').classList.add('hidden');$('#status').textContent='ONLINE · PLAYER 1 HOST';broadcastState();
 
 }
 
 $('#createRoom').onclick=()=>{
 
- if(!window.Peer){setRoomMessage('PeerJS failed to load. Refresh and try again.');return}
+if(!window.Peer){setRoomMessage('PeerJS failed to load. Refresh and try again.');return}
 
- if(peer)peer.destroy();
+if(peer)peer.destroy();
 
- roomCode=randomCode();host=true;online=false;guestReady=false;connection=null;
+roomCode=randomCode();host=true;online=false;guestReady=false;connection=null;
 
- peer=new Peer('minihoops-'+roomCode);
+peer=new Peer('minihoops-'+roomCode);
 
- setRoomMessage('Creating room...');
+setRoomMessage('Creating room...');
 
- peer.on('open',()=>{$('#copyCode').classList.remove('hidden');$('#copyCode').textContent='COPY CODE: '+roomCode;setRoomMessage('YOUR CODE: '+roomCode+' · WAITING FOR PLAYER 2')});
+peer.on('open',()=>{$('#copyCode').classList.remove('hidden');$('#copyCode').textContent='COPY CODE: '+roomCode;setRoomMessage('YOUR CODE: '+roomCode+' · WAITING FOR PLAYER 2')});
 
- peer.on('connection',setupHostConnection);
+peer.on('connection',setupHostConnection);
 
- peer.on('error',e=>setRoomMessage('Room error: '+e.type+'. Try creating another room.'));
+peer.on('error',e=>setRoomMessage('Room error: '+e.type+'. Try creating another room.'));
 
 };
 
@@ -652,175 +668,151 @@ $('#copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(roomCod
 
 $('#joinRoom').onclick=()=>{
 
- const field=$('#roomCode');field.classList.remove('hidden');
+const field=$('#roomCode');field.classList.remove('hidden');const code=field.value.trim();
 
- const code=field.value.trim();
+if(!/^\d{6}$/.test(code)){setRoomMessage('Enter a valid 6-digit code first.');return}
 
- if(!/^\d{6}$/.test(code)){setRoomMessage('Enter a valid 6-digit code first.');return}
+if(!window.Peer){setRoomMessage('PeerJS failed to load. Refresh and try again.');return}
 
- if(!window.Peer){setRoomMessage('PeerJS failed to load. Refresh and try again.');return}
+if(peer)peer.destroy();
 
- if(peer)peer.destroy();
+host=false;online=false;connection=null;setRoomMessage('Connecting...');
 
- host=false;online=false;connection=null;setRoomMessage('Connecting...');
+peer=new Peer();
 
- peer=new Peer();
+peer.on('open',()=>{
 
- peer.on('open',()=>{
+connection=peer.connect('minihoops-'+code,{reliable:true});
 
-  connection=peer.connect('minihoops-'+code,{reliable:true});
+connection.on('open',()=>{online=true;aiMode=false;playing=true;opponent.visible=true;$('#menu').classList.add('hidden');$('#status').textContent='ONLINE · PLAYER 2';setRoomMessage('CONNECTED! YOU ARE PLAYER 2');connection.send({type:'ready'})});
 
-  connection.on('open',()=>{online=true;aiMode=false;playing=true;opponent.visible=true;$('#menu').classList.add('hidden');$('#status').textContent='ONLINE · PLAYER 2';setRoomMessage('CONNECTED! YOU ARE PLAYER 2');connection.send({type:'ready'});});
+connection.on('data',d=>{if(d.type==='welcome'){setMode(d.mode);$('#status').textContent='ONLINE · PLAYER 2'}if(d.type==='state')applyState(d)});
 
-  connection.on('data',d=>{
+connection.on('error',()=>setRoomMessage('Connection failed. Check the code.'));
 
-   if(d.type==='welcome'){setMode(d.mode);$('#status').textContent='ONLINE · PLAYER 2'}
+connection.on('close',()=>{online=false;playing=false;$('#menu').classList.remove('hidden');setRoomMessage('Host disconnected.')});
 
-   if(d.type==='state')applyState(d);
+});
 
-  });
-
-  connection.on('error',()=>setRoomMessage('Connection failed. Check the code.'));
-
-  connection.on('close',()=>{online=false;playing=false;$('#menu').classList.remove('hidden');setRoomMessage('Host disconnected.')});
-
- });
-
- peer.on('error',e=>setRoomMessage('Connection error: '+e.type));
+peer.on('error',e=>setRoomMessage('Connection error: '+e.type));
 
 };
 
 function shootBall(power,shooter){
 
- if(!ballHeld||roundPhase!=='live')return;
+if(!ballHeld||roundPhase!=='live')return;
 
- ballHeld=false;ballFlying=true;missSettling=false;missTimer=0;shotBy=shooter;resetTimer=0;
+if(!ballCleared){if(shooter===localSide())toast('MUST CLEAR BALL','mustclear');return}
 
- const rank=power>=.97?0:power>=.8?1:power>=.35?2:3;
+ballHeld=false;ballFlying=true;missSettling=false;missTimer=0;shotBy=shooter;resetTimer=0;
 
- const chances=shooter==='p1'?[1,.75,.4,.01]:[.8,.5,.1,.00001];
+const rank=power>=.97?0:power>=.8?1:power>=.35?2:3;
 
- let chance=chances[rank];
+const chances=shooter==='p1'?[1,.75,.4,.01]:[.8,.5,.1,.00001];
 
- const h=shooter==='p1'?player:opponent;
+let chance=chances[rank];
 
- const defender=shooter==='p1'?opponent:player;
+const h=shooter==='p1'?player:opponent,defender=shooter==='p1'?opponent:player;
 
- if(aiMode&&shooter==='p1'){
+if(aiMode&&shooter==='p1'){
 
-  const gap=Math.hypot(h.position.x-defender.position.x,h.position.z-defender.position.z);
+const gap=Math.hypot(h.position.x-defender.position.x,h.position.z-defender.position.z);
 
-  const pressure=THREE.MathUtils.clamp((3-gap)/2.2,0,1);
+const pressure=THREE.MathUtils.clamp((3-gap)/2.2,0,1);
 
-  chance+=(AI[aiDifficulty].accuracy-chance)*pressure;
+chance+=(AI[aiDifficulty].accuracy-chance)*pressure;
 
- }
+}
 
- const distance=Math.hypot(h.position.x,h.position.z+10.15);
+const distance=Math.hypot(h.position.x,h.position.z+10.15);
 
- chance*=1-THREE.MathUtils.clamp((distance-9)/18,0,.75);
+chance*=1-THREE.MathUtils.clamp((distance-9)/18,0,.75);
 
- const made=Math.random()<chance;
+const made=Math.random()<chance;
 
- const missX=made?0:(Math.random()<.5?-1:1)*(.35+Math.random()*.55);
+const missX=made?0:(Math.random()<.5?-1:1)*(.35+Math.random()*.55);
 
- const missY=made?0:(Math.random()-.5)*.2;
+const missY=made?0:(Math.random()-.5)*.2;
 
- const target=new THREE.Vector3(missX,3.58+missY,-10.15);
+const target=new THREE.Vector3(missX,3.58+missY,-10.15);
 
- const direction=target.clone().sub(ball.position);
+const direction=target.clone().sub(ball.position),flight=1.05;
 
- const flight=1.05;
+ballVelocity.copy(direction).multiplyScalar(1/flight);ballVelocity.y+=4.9*flight;
 
- ballVelocity.copy(direction).multiplyScalar(1/flight);ballVelocity.y+=4.9*flight;
+pendingShotMade=made;
 
- pendingShotMade=made;
-
- if(shooter===localSide())toast(['PERFECT!','GOOD!','EARLY!','VERY EARLY!'][rank],['perfect','good','early','veryearly'][rank]);
+if(shooter===localSide())toast(['PERFECT!','GOOD!','EARLY!','VERY EARLY!'][rank],['perfect','good','early','veryearly'][rank]);
 
 }
 
 function finishShot(power){
 
- if(!playing||roundPhase!=='live'||!ballHeld||ballOwner!==localSide())return;
+if(!playing||roundPhase!=='live'||!ballHeld||ballOwner!==localSide())return;
 
- if(online&&!host){send({type:'shoot',power});return}
+if(!ballCleared){toast('MUST CLEAR BALL','mustclear');return}
 
- shootBall(power,localSide());
+if(online&&!host){send({type:'shoot',power});return}
+
+shootBall(power,localSide());
 
 }
 
 function scoreBasket(){
 
- if(!host&&online)return;
+if(!host&&online)return;
 
- const winner=shotBy;
+const winner=shotBy;
 
- if(winner==='p1')score+=2;else opponentScore+=2;
+if(winner==='p1')score+=2;else opponentScore+=2;
 
- toast(winner===localSide()?'YOU SCORED!':'OPPONENT SCORED!');
+toast(winner===localSide()?'YOU SCORED!':'OPPONENT SCORED!');
 
- if(winner==='p1'){p1Spawn={...WIN};p2Spawn={...LOSE}}else{p2Spawn={...WIN};p1Spawn={...LOSE}}
+if(winner==='p1'){p1Spawn={...WIN};p2Spawn={...LOSE}}else{p2Spawn={...WIN};p1Spawn={...LOSE}}
 
- ballHeld=false;ballFlying=false;missSettling=false;missTimer=0;ball.scale.setScalar(1);ballVelocity.set(0,0,0);
+ballHeld=false;ballFlying=false;missSettling=false;missTimer=0;ball.scale.setScalar(1);ballVelocity.set(0,0,0);
 
- ballOwner=winner;roundPhase='celebration';phaseTimer=3;
+ballOwner=winner;roundPhase='celebration';phaseTimer=3;
 
- if(score>=10||opponentScore>=10)matchOver=true;
+if(score>=10||opponentScore>=10)matchOver=true;
 
- updateScores();
+updateScores();
 
 }
 
-/* A missed shot now bounces naturally before possession changes. */
-
 function handleMiss(){
 
- if(!ballFlying||missSettling)return;
+if(!ballFlying||missSettling)return;
 
- ballFlying=false;
+ballFlying=false;ballHeld=false;missSettling=true;missTimer=0;resetTimer=0;
 
- ballHeld=false;
-
- missSettling=true;
-
- missTimer=0;
-
- resetTimer=0;
-
- ball.position.y=.23;
-
- ballVelocity.y=3.8;
-
- ballVelocity.x*=.45;
-
- ballVelocity.z*=.45;
+ball.position.y=.23;ballVelocity.y=3.8;ballVelocity.x*=.45;ballVelocity.z*=.45;
 
 }
 
 function updateRound(delta){
 
- if(roundPhase==='live')return;
+if(roundPhase==='live')return;
 
- phaseTimer-=delta;
+phaseTimer-=delta;
 
- if(roundPhase==='celebration'&&phaseTimer<=0){
+if(roundPhase==='celebration'&&phaseTimer<=0){
 
-  if(matchOver){roundPhase='gameover';phaseTimer=4;toast(score>=10?'PLAYER 1 WINS!':'PLAYER 2 WINS!');$('#status').textContent='MATCH FINISHED'}
+if(matchOver){roundPhase='gameover';phaseTimer=4;toast(score>=10?'PLAYER 1 WINS!':'PLAYER 2 WINS!');$('#status').textContent='MATCH FINISHED'}
 
-  else{placePlayers();resetBall(ballOwner);roundPhase='countdown';phaseTimer=3;$('#countdown').classList.add('show')}
+else{placePlayers();resetBall(ballOwner);roundPhase='countdown';phaseTimer=3;$('#countdown').classList.add('show')}
 
- }
+}
 
- if(roundPhase==='countdown'){
+if(roundPhase==='countdown'){
 
-  const n=Math.max(0,Math.ceil(phaseTimer));$('#countdownNumber').textContent=n===0?'GO!':n;$('#countdownLabel').textContent=n===0?'PLAY BALL!':'GET READY';
+const n=Math.max(0,Math.ceil(phaseTimer));$('#countdownNumber').textContent=n===0?'GO!':n;$('#countdownLabel').textContent=n===0?'PLAY BALL!':'GET READY';
 
-  if(phaseTimer<=0){roundPhase='live';$('#countdown').classList.remove('show')}
+if(phaseTimer<=0){roundPhase='live';$('#countdown').classList.remove('show')}
 
- }
+}
 
- if(roundPhase==='gameover'&&phaseTimer<=0){playing=false;roundPhase='ready';$('#menu').classList.remove('hidden');$('#countdown').classList.remove('show')}
+if(roundPhase==='gameover'&&phaseTimer<=0){playing=false;roundPhase='ready';$('#menu').classList.remove('hidden');$('#countdown').classList.remove('show')}
 
 }
 
@@ -834,13 +826,13 @@ function updateMeter(){if(!charging)return;const c=((performance.now()-chargeSta
 
 function finishCharge(){if(!charging)return;updateMeter();charging=false;meterBox.classList.remove('visible');finishShot(chargeValue)}
 
+const keys={};
+
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();startCharge()}if(e.code==='KeyQ'&&!e.repeat)activateDash()});
 
 window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')finishCharge()});
 
 window.addEventListener('blur',()=>{if(charging)finishCharge()});
-
-const keys={};
 
 const shootButton=$('#shoot');
 
@@ -864,225 +856,249 @@ function releaseStick(){stickPointer=null;mobileX=mobileZ=0;knob.style.transform
 
 stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
 
-function activateDash(){if(!playing||roundPhase!=='live')return;if(dashRemaining>0)return;if(dashCooldown>0){$('#abilityWarning').classList.add('show');setTimeout(()=>$('#abilityWarning').classList.remove('show'),1000);return}dashRemaining=3;dashCooldown=30;$('#dashAbility').classList.add('activeDash')}
+function activateDash(){
 
-$('#dashAbility').addEventListener('pointerdown',e=>{e.preventDefault();activateDash()});
+if(!playing||roundPhase!=='live')return;
 
-function updateDash(delta){dashRemaining=Math.max(0,dashRemaining-delta);dashCooldown=Math.max(0,dashCooldown-delta);$('#dashAbility').classList.toggle('activeDash',dashRemaining>0);$('#dashAbility').classList.toggle('cooldown',dashCooldown>0&&dashRemaining<=0);let t=$('#dashAbility .dashTimer');if(dashCooldown>0&&dashRemaining<=0){if(!t){t=document.createElement('span');t.className='dashTimer';$('#dashAbility').appendChild(t)}t.textContent=Math.ceil(dashCooldown)}else if(t)t.remove()}
+if(dashRemaining>0)return;
 
-/* AI BOT */
+if(dashCooldown>0){$('#abilityWarning').classList.add('show');setTimeout(()=>$('#abilityWarning').classList.remove('show'),1000);return}
 
-function updateAI(delta){
-
- if(!aiMode||online||!playing||roundPhase!=='live')return;
-
- if(ballOwner==='p2'&&ballHeld){
-
-  aiTimer-=delta;aiShootTimer-=delta;
-
-  if(aiTimer<=0){aiTarget.set((Math.random()<.5?-1:1)*(1+Math.random()*4),0,-1-Math.random()*6);aiTimer=AI[aiDifficulty].move+Math.random()*1.5}
-
-  const dx=aiTarget.x-opponent.position.x,dz=aiTarget.z-opponent.position.z,l=Math.hypot(dx,dz)||1;
-
-  opponent.position.x+=dx/l*AI[aiDifficulty].speed*delta;opponent.position.z+=dz/l*AI[aiDifficulty].speed*delta;
-
-  if(aiShootTimer<=0&&Math.hypot(opponent.position.x,opponent.position.z+10.15)<10.8){shootBall(.98,'p2');aiShootTimer=AI[aiDifficulty].shoot}
-
- }else if(ballOwner==='p1'&&ballHeld){
-
-  const dx=player.position.x-opponent.position.x,dz=player.position.z-opponent.position.z,l=Math.hypot(dx,dz)||1;
-
-  opponent.position.x+=dx/l*AI[aiDifficulty].speed*.7*delta;opponent.position.z+=dz/l*AI[aiDifficulty].speed*.7*delta;
-
- }
-
- opponent.position.x=THREE.MathUtils.clamp(opponent.position.x,-6,6);opponent.position.z=THREE.MathUtils.clamp(opponent.position.z,-9,9);
+dashRemaining=3;dashCooldown=30;$('#dashAbility').classList.add('activeDash');
 
 }
 
-/* Ball physics, including the missed-shot bounce and shrinking settle. */
+$('#dashAbility').addEventListener('pointerdown',e=>{e.preventDefault();activateDash()});
+
+function updateDash(delta){
+
+dashRemaining=Math.max(0,dashRemaining-delta);dashCooldown=Math.max(0,dashCooldown-delta);
+
+$('#dashAbility').classList.toggle('activeDash',dashRemaining>0);
+
+$('#dashAbility').classList.toggle('cooldown',dashCooldown>0&&dashRemaining<=0);
+
+let t=$('#dashAbility .dashTimer');
+
+if(dashCooldown>0&&dashRemaining<=0){if(!t){t=document.createElement('span');t.className='dashTimer';$('#dashAbility').appendChild(t)}t.textContent=Math.ceil(dashCooldown)}
+
+else if(t)t.remove();
+
+}
+
+function updateAI(delta){
+
+if(!aiMode||online||!playing||roundPhase!=='live')return;
+
+if(ballOwner==='p2'&&ballHeld){
+
+aiTimer-=delta;aiShootTimer-=delta;
+
+if(!ballCleared){
+
+aiTarget.set(0,0,3.2);
+
+}else if(aiTimer<=0){
+
+aiTarget.set((Math.random()<.5?-1:1)*(1+Math.random()*4),0,-1-Math.random()*6);
+
+aiTimer=AI[aiDifficulty].move+Math.random()*1.5;
+
+}
+
+const dx=aiTarget.x-opponent.position.x,dz=aiTarget.z-opponent.position.z,l=Math.hypot(dx,dz)||1;
+
+opponent.position.x+=dx/l*AI[aiDifficulty].speed*delta;
+
+opponent.position.z+=dz/l*AI[aiDifficulty].speed*delta;
+
+if(ballCleared&&aiShootTimer<=0&&Math.hypot(opponent.position.x,opponent.position.z+10.15)<10.8){shootBall(.98,'p2');aiShootTimer=AI[aiDifficulty].shoot}
+
+}else if(ballOwner==='p1'&&ballHeld){
+
+const dx=player.position.x-opponent.position.x,dz=player.position.z-opponent.position.z,l=Math.hypot(dx,dz)||1;
+
+opponent.position.x+=dx/l*AI[aiDifficulty].speed*.7*delta;
+
+opponent.position.z+=dz/l*AI[aiDifficulty].speed*.7*delta;
+
+}
+
+opponent.position.x=THREE.MathUtils.clamp(opponent.position.x,-6,6);
+
+opponent.position.z=THREE.MathUtils.clamp(opponent.position.z,-9,9);
+
+}
 
 function updateBall(delta){
 
- if(ballHeld){
+if(ballHeld){
 
-  const h=ballOwner==='p1'?player:opponent;
+const h=ballOwner==='p1'?player:opponent;
 
-  ball.position.set(h.position.x+.32,1.05+Math.abs(Math.sin(performance.now()*.008))*.17,h.position.z-.3);
+ball.position.set(h.position.x+.32,1.05+Math.abs(Math.sin(performance.now()*.008))*.17,h.position.z-.3);
 
-  ball.scale.setScalar(1);
+ball.scale.setScalar(1);
 
- }else if(ballFlying){
+}else if(ballFlying){
 
-  const old=ball.position.clone();
+const old=ball.position.clone();
 
-  ballVelocity.y-=9.81*delta;
+ballVelocity.y-=9.81*delta;ball.position.addScaledVector(ballVelocity,delta);
 
-  ball.position.addScaledVector(ballVelocity,delta);
+ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
 
-  ball.rotation.x+=delta*7;
+const hoop=-10.15,cross=old.z>hoop&&ball.position.z<=hoop;
 
-  ball.rotation.z+=delta*5;
+if(cross){
 
-  const hoop=-10.15,cross=old.z>hoop&&ball.position.z<=hoop;
+const t=(hoop-old.z)/(ball.position.z-old.z);
 
-  if(cross){
+const x=THREE.MathUtils.lerp(old.x,ball.position.x,t),y=THREE.MathUtils.lerp(old.y,ball.position.y,t);
 
-   const t=(hoop-old.z)/(ball.position.z-old.z);
+if(pendingShotMade&&ballVelocity.z<0&&ballVelocity.y<0&&Math.abs(x)<.26&&y<3.75&&y>3.15){scoreBasket();return}
 
-   const x=THREE.MathUtils.lerp(old.x,ball.position.x,t),y=THREE.MathUtils.lerp(old.y,ball.position.y,t);
+}
 
-   if(pendingShotMade&&ballVelocity.z<0&&ballVelocity.y<0&&Math.abs(x)<.26&&y<3.75&&y>3.15){scoreBasket();return}
+if(ball.position.y<.23&&ball.position.z>-10.1){
 
-  }
+ball.position.y=.23;ballVelocity.y*=-.55;ballVelocity.x*=.8;ballVelocity.z*=.8;
 
-  if(ball.position.y<.23&&ball.position.z>-10.1){
+if(Math.abs(ballVelocity.y)<1.3)ballVelocity.y=0;
 
-   ball.position.y=.23;
+}
 
-   ballVelocity.y*=-.55;
+if(ball.position.y<.24&&Math.abs(ballVelocity.y)<1.3){resetTimer+=delta;if(resetTimer>1.2)handleMiss()}
 
-   ballVelocity.x*=.8;
+else resetTimer=0;
 
-   ballVelocity.z*=.8;
+if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)handleMiss();
 
-   if(Math.abs(ballVelocity.y)<1.3)ballVelocity.y=0;
+}else if(missSettling){
 
-  }
+missTimer+=delta;ballVelocity.y-=9.81*delta;ball.position.y+=ballVelocity.y*delta;
 
-  if(ball.position.y<.24&&Math.abs(ballVelocity.y)<1.3){
+if(ball.position.y<.23){
 
-   resetTimer+=delta;
+ball.position.y=.23;ballVelocity.y=Math.abs(ballVelocity.y)*.48;ballVelocity.x*=.72;ballVelocity.z*=.72;
 
-   if(resetTimer>1.2)handleMiss();
+if(ballVelocity.y<.55)ballVelocity.y=0;
 
-  }else resetTimer=0;
+}
 
-  if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)handleMiss();
+ball.position.x+=ballVelocity.x*delta;ball.position.z+=ballVelocity.z*delta;
 
- }else if(missSettling){
+ballVelocity.x*=Math.pow(.12,delta);ballVelocity.z*=Math.pow(.12,delta);
 
-  missTimer+=delta;
+ball.rotation.x+=delta*7;ball.rotation.z+=delta*5;
 
-  ballVelocity.y-=9.81*delta;
+ball.scale.setScalar(THREE.MathUtils.clamp(1-missTimer/3,.12,1));
 
-  ball.position.y+=ballVelocity.y*delta;
+if(missTimer>=3){
 
-  if(ball.position.y<.23){
+const next=shotBy==='p1'?'p2':'p1';
 
-   ball.position.y=.23;
+resetBall(next);toast(next===localSide()?'YOUR BALL':'OPPONENT BALL');
 
-   ballVelocity.y=Math.abs(ballVelocity.y)*.48;
+}
 
-   ballVelocity.x*=.72;
-
-   ballVelocity.z*=.72;
-
-   if(ballVelocity.y<.55)ballVelocity.y=0;
-
-  }
-
-  ball.position.x+=ballVelocity.x*delta;
-
-  ball.position.z+=ballVelocity.z*delta;
-
-  ballVelocity.x*=Math.pow(.12,delta);
-
-  ballVelocity.z*=Math.pow(.12,delta);
-
-  ball.rotation.x+=delta*7;
-
-  ball.rotation.z+=delta*5;
-
-  const shrink=THREE.MathUtils.clamp(1-missTimer/3,.12,1);
-
-  ball.scale.setScalar(shrink);
-
-  if(missTimer>=3){
-
-   const next=shotBy==='p1'?'p2':'p1';
-
-   resetBall(next);
-
-   toast(next===localSide()?'YOUR BALL':'OPPONENT BALL');
-
-  }
-
- }
+}
 
 }
 
 function update(delta){
 
- if(playing&&roundPhase!=='live'){if(host||!online)updateRound(delta)}
+if(playing&&roundPhase!=='live'){if(host||!online)updateRound(delta)}
 
- if(charging)updateMeter();
+if(charging)updateMeter();
 
- if(playing&&roundPhase==='live'){
+if(playing&&roundPhase==='live'){
 
-  if(host||!online){
+if(host||!online){
 
-   const m=localMesh();
+const m=localMesh();
 
-   updateDash(delta);
+updateDash(delta);
 
-   let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
+let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
 
-   let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
+let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
 
-   const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
+const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
 
-   const speed=dashRemaining>0?15.5:(keys.ShiftLeft||keys.ShiftRight?7.2:5);
+const speed=dashRemaining>0?15.5:(keys.ShiftLeft||keys.ShiftRight?7.2:5);
 
-   m.position.x=THREE.MathUtils.clamp(m.position.x+x*speed*delta,-6.3,6.3);
+m.position.x=THREE.MathUtils.clamp(m.position.x+x*speed*delta,-6.3,6.3);
 
-   m.position.z=THREE.MathUtils.clamp(m.position.z+z*speed*delta,-9.5,10.2);
+m.position.z=THREE.MathUtils.clamp(m.position.z+z*speed*delta,-9.5,10.2);
 
-   if(l>.1)m.rotation.y=Math.atan2(x,-z);
+if(l>.1)m.rotation.y=Math.atan2(x,-z);
 
-   if(dashRemaining>0&&l>.1)dashDirection.set(x,0,z).normalize();
+if(dashRemaining>0&&l>.1)dashDirection.set(x,0,z).normalize();
 
-   updateTrail();
+updateTrail();
 
-   if(!online||host)updateBall(delta);
+if(!online||host)updateBall(delta);
 
-   if(!online&&aiMode)updateAI(delta);
+if(!online&&aiMode)updateAI(delta);
 
-   if(host&&connection&&connection.open){lastStateSend+=delta;if(lastStateSend>.045){lastStateSend=0;broadcastState()}}
+if(host&&connection&&connection.open){lastStateSend+=delta;if(lastStateSend>.045){lastStateSend=0;broadcastState()}}
 
-  }else{
+}else{
 
-   const m=localMesh();
+const m=localMesh();
 
-   let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
+let x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+mobileX;
 
-   let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
+let z=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+mobileZ;
 
-   const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
+const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}
 
-   const speed=dashRemaining>0?15.5:5;
+const speed=dashRemaining>0?15.5:5;
 
-   m.position.x=THREE.MathUtils.clamp(m.position.x+x*speed*delta,-6.3,6.3);
+m.position.x=THREE.MathUtils.clamp(m.position.x+x*speed*delta,-6.3,6.3);
 
-   m.position.z=THREE.MathUtils.clamp(m.position.z+z*speed*delta,-9.5,10.2);
+m.position.z=THREE.MathUtils.clamp(m.position.z+z*speed*delta,-9.5,10.2);
 
-   if(l>.1)m.rotation.y=Math.atan2(x,-z);
+if(l>.1)m.rotation.y=Math.atan2(x,-z);
 
-   if(dashRemaining>0&&l>.1)dashDirection.set(x,0,z).normalize();
+if(dashRemaining>0&&l>.1)dashDirection.set(x,0,z).normalize();
 
-   updateDash(delta);updateTrail();
+updateDash(delta);updateTrail();
 
-   lastInputSend+=delta;
+lastInputSend+=delta;
 
-   if(lastInputSend>.04){lastInputSend=0;send({type:'input',x:m.position.x,z:m.position.z,ry:m.rotation.y})}
+if(lastInputSend>.04){lastInputSend=0;send({type:'input',x:m.position.x,z:m.position.z,ry:m.rotation.y})}
 
-  }
+}
 
- }
+}
 
- camera.position.lerp(new THREE.Vector3(localMesh().position.x*.4,14.5,22+localMesh().position.z*.2),delta*2.5);
+if(host||!online)updateClearLine(delta);
 
- camera.lookAt(localMesh().position.x*.2,0,localMesh().position.z*.2-1);
+else{
+
+const warning=ballHeld&&!ballCleared;
+
+halfCourtLine.visible=warning;halfCourtGlow.visible=warning;
+
+if(warning){
+
+const pulse=(Math.sin(performance.now()*.004)+1)/2;
+
+halfCourtLine.material.emissiveIntensity=.5+pulse*5;
+
+halfCourtLine.material.opacity=.35+pulse*.65;
+
+halfCourtGlow.material.opacity=.08+pulse*.48;
+
+}else{halfCourtLine.material.emissiveIntensity=0;halfCourtGlow.material.opacity=0}
+
+}
+
+camera.position.lerp(new THREE.Vector3(localMesh().position.x*.4,14.5,22+localMesh().position.z*.2),delta*2.5);
+
+camera.lookAt(localMesh().position.x*.2,0,localMesh().position.z*.2-1);
 
 }
 
@@ -1090,7 +1106,17 @@ const clock=new THREE.Clock();
 
 function animate(){requestAnimationFrame(animate);const d=Math.min(clock.getDelta(),.035);update(d);renderer.render(scene,camera)}
 
-$('#pause').onclick=()=>{if(online){setRoomMessage('Use MENU to leave the match.');if(peer)peer.destroy();peer=null;connection=null;online=false;host=false}playing=false;charging=false;meterBox.classList.remove('visible');$('#countdown').classList.remove('show');$('#menu').classList.remove('hidden');roundPhase='ready';dashRemaining=0;dashCooldown=0;$('#status').textContent='PRACTICE PARK'};
+$('#pause').onclick=()=>{
+
+if(online){setRoomMessage('Use MENU to leave the match.');if(peer)peer.destroy();peer=null;connection=null;online=false;host=false}
+
+playing=false;charging=false;meterBox.classList.remove('visible');$('#countdown').classList.remove('show');$('#menu').classList.remove('hidden');
+
+roundPhase='ready';dashRemaining=0;dashCooldown=0;$('#status').textContent='PRACTICE PARK';
+
+halfCourtLine.visible=false;halfCourtGlow.visible=false;
+
+};
 
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
