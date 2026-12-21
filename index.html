@@ -108,6 +108,20 @@ h1 span{color:var(--lime)}
 
 .hidden{display:none!important}
 
+.difficultyPanel{margin-top:14px;padding:15px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff08}
+
+.difficultyOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+
+.difficultyButton{padding:13px 5px;border-radius:10px;border:1px solid #ffffff35;background:#ffffff0c;color:white;font-weight:900}
+
+.difficultyButton .emoji{display:block;font-size:25px;margin-bottom:8px}
+
+.difficultyButton small{display:block;color:#aab5bd;font-size:9px;margin-top:5px}
+
+.difficultyButton.active{background:var(--lime);color:#101820;border-color:var(--lime)}
+
+.difficultyButton.active small{color:#263018}
+
 #meterBox{position:fixed;z-index:3;top:50%;right:7%;transform:translateY(-50%);width:75px;background:#101820ed;border:1px solid #ffffff45;border-radius:13px;padding:12px 10px;text-align:center;pointer-events:none;display:none;box-shadow:0 8px 25px #0008}
 
 #meterBox.visible{display:flex;flex-direction:column;align-items:center}
@@ -248,6 +262,38 @@ h1 span{color:var(--lime)}
 
   <button class="secondaryButton" id="playAI">PLAY VS AI BOT</button>
 
+  <div id="difficultyPanel" class="difficultyPanel hidden">
+
+   <div class="sectionTitle" style="margin-top:0">CHOOSE AI DIFFICULTY</div>
+
+   <div class="difficultyOptions">
+
+    <button class="difficultyButton" data-difficulty="easy">
+
+     <span class="emoji">😃</span>EASY<small>BEGINNER</small>
+
+    </button>
+
+    <button class="difficultyButton active" data-difficulty="medium">
+
+     <span class="emoji">😤</span>MEDIUM<small>CHALLENGE</small>
+
+    </button>
+
+    <button class="difficultyButton" data-difficulty="hard">
+
+     <span class="emoji">💀</span>HARD<small>INSANE</small>
+
+    </button>
+
+   </div>
+
+   <button class="mainButton" id="startAIMatch">START MATCH</button>
+
+   <button class="secondaryButton" id="backToMenu">BACK</button>
+
+  </div>
+
   <div class="sectionTitle">PLAY WITH FRIENDS</div>
 
   <button class="secondaryButton" id="createRoom">CREATE PRIVATE ROOM</button>
@@ -324,15 +370,7 @@ function addBox(w,h,d,mat,x,y,z){
 
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
 
- mesh.position.set(x,y,z);
-
- mesh.castShadow=true;
-
- mesh.receiveShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -340,13 +378,7 @@ function addCylinder(r,h,mat,x,y,z){
 
  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),mat);
 
- mesh.position.set(x,y,z);
-
- mesh.castShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -354,15 +386,7 @@ function addFloor(w,d,mat,x=0,z=0,y=0){
 
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);
 
- mesh.rotation.x=-Math.PI/2;
-
- mesh.position.set(x,y,z);
-
- mesh.receiveShadow=true;
-
- scene.add(mesh);
-
- return mesh;
+ mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
 
 }
 
@@ -376,9 +400,7 @@ function strip(x,z,w,d,y=.025){
 
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),courtLine);
 
- m.position.set(x,y,z);
-
- scene.add(m);
+ m.position.set(x,y,z);scene.add(m);
 
 }
 
@@ -398,15 +420,9 @@ function arc(radius,start,end,zCenter,y=.045){
 
 }
 
-strip(0,-11,14,.09);
+strip(0,-11,14,.09);strip(0,11,14,.09);
 
-strip(0,11,14,.09);
-
-strip(-7,0,.09,22);
-
-strip(7,0,.09,22);
-
-strip(0,0,14,.07);
+strip(-7,0,.09,22);strip(7,0,.09,22);strip(0,0,14,.07);
 
 addFloor(4.8,5.2,courtPaint,0,-8.3,.018);
 
@@ -438,11 +454,7 @@ addBox(.8,.6,.04,material(0xf7f7ef),0,4.4,-10.79);
 
 const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,10,48),material(0xf07825));
 
-rim.rotation.x=Math.PI/2;
-
-rim.position.set(0,3.58,-10.15);
-
-scene.add(rim);
+rim.rotation.x=Math.PI/2;rim.position.set(0,3.58,-10.15);scene.add(rim);
 
 for(let i=0;i<12;i++){
 
@@ -482,9 +494,7 @@ function tree(x,z){
 
  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,1),material(0x3f704a));
 
- crown.position.set(x,2.8,z);
-
- scene.add(crown);
+ crown.position.set(x,2.8,z);scene.add(crown);
 
 }
 
@@ -540,9 +550,7 @@ function createPlayer(color){
 
  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 
- scene.add(group);
-
- return group;
+ scene.add(group);return group;
 
 }
 
@@ -554,6 +562,96 @@ const remotePlayers=new Map();
 
 let mode=1,aiMode=false;
 
+let aiDifficulty='medium';
+
+const AI_DIFFICULTIES={
+
+ easy:{
+
+  guardedChance:.015,
+
+  pressureStrength:1,
+
+  distancePenalty:1.3,
+
+  speed:2.8,
+
+  jukeMin:2.5,jukeMax:4.2,
+
+  jukeStrength:.25,jukeVariation:.25,
+
+  moveMin:3.2,moveMax:4.8,
+
+  shootMin:3.5,shootMax:5
+
+ },
+
+ medium:{
+
+  guardedChance:.35,
+
+  pressureStrength:1,
+
+  distancePenalty:1,
+
+  speed:4.3,
+
+  jukeMin:.8,jukeMax:1.8,
+
+  jukeStrength:1.2,jukeVariation:1,
+
+  moveMin:1.8,moveMax:3.5,
+
+  shootMin:3.5,shootMax:6
+
+ },
+
+ hard:{
+
+  guardedChance:.96,
+
+  pressureStrength:.18,
+
+  distancePenalty:.25,
+
+  speed:5.8,
+
+  jukeMin:.18,jukeMax:.5,
+
+  jukeStrength:3.2,jukeVariation:1.5,
+
+  moveMin:.65,moveMax:1.3,
+
+  shootMin:2.2,shootMax:3.5
+
+ }
+
+};
+
+document.querySelectorAll('.difficultyButton').forEach(button=>{
+
+ button.addEventListener('click',()=>{
+
+  aiDifficulty=button.dataset.difficulty;
+
+  document.querySelectorAll('.difficultyButton').forEach(b=>b.classList.toggle('active',b===button));
+
+ });
+
+});
+
+document.querySelector('#playAI').addEventListener('click',()=>{
+
+ document.querySelector('#difficultyPanel').classList.remove('hidden');
+
+});
+
+document.querySelector('#backToMenu').addEventListener('click',()=>{
+
+ document.querySelector('#difficultyPanel').classList.add('hidden');
+
+});
+
 const WINNING_SIDE={x:0,z:3.5};
 
 const OTHER_SIDE={x:2,z:-1};
@@ -562,13 +660,9 @@ let homeSpawn={...OTHER_SIDE},opponentSpawn={...WINNING_SIDE};
 
 function placePlayers(){
 
- player.position.set(homeSpawn.x,0,homeSpawn.z);
+ player.position.set(homeSpawn.x,0,homeSpawn.z);player.rotation.y=0;
 
- player.rotation.y=0;
-
- aiPlayer.position.set(opponentSpawn.x,0,opponentSpawn.z);
-
- aiPlayer.rotation.y=0;
+ aiPlayer.position.set(opponentSpawn.x,0,opponentSpawn.z);aiPlayer.rotation.y=0;
 
  for(const p of remotePlayers.values())p.mesh.position.set(p.x,0,p.z);
 
@@ -812,13 +906,11 @@ function finishCharge(){
 
 }
 
-/* Shared shooting percentages and defensive pressure. */
+/* Shooting system: AI difficulty changes accuracy and defensive resistance. */
 
 function shootBall(power,shooter='home'){
 
  if(!ballHeld||roundPhase!=='live')return;
-
- ballHeld=false;ballFlying=true;shotBy=shooter;
 
  let baseChance,timingRank;
 
@@ -844,23 +936,61 @@ function shootBall(power,shooter='home'){
 
  const pressure=THREE.MathUtils.clamp((3-guardDistance)/2.2,0,1);
 
- const fullyGuardedChances=[.80,.50,.10,.00001];
+ let probability;
 
- let probability=baseChance+(fullyGuardedChances[timingRank]-baseChance)*pressure;
+ if(shooter==='ai'){
 
- const distance=Math.hypot(holder.position.x,holder.position.z+10.15);
+  const difficulty=AI_DIFFICULTIES[aiDifficulty];
 
- const distancePenalty=THREE.MathUtils.clamp((distance-9)/18,0,.75);
+  const effectivePressure=pressure*difficulty.pressureStrength;
 
- probability=THREE.MathUtils.clamp(probability*(1-distancePenalty),0,1);
+  const guardedChances=[
+
+   difficulty.guardedChance,
+
+   difficulty.guardedChance*.7,
+
+   difficulty.guardedChance*.35,
+
+   .001
+
+  ];
+
+  probability=baseChance+(guardedChances[timingRank]-baseChance)*effectivePressure;
+
+  const distance=Math.hypot(holder.position.x,holder.position.z+10.15);
+
+  const distancePenalty=THREE.MathUtils.clamp((distance-9)/18,0,.75)*difficulty.distancePenalty;
+
+  probability*=1-distancePenalty;
+
+ }else{
+
+  const fullyGuardedChances=[.80,.50,.10,.00001];
+
+  probability=baseChance+(fullyGuardedChances[timingRank]-baseChance)*pressure;
+
+  const distance=Math.hypot(holder.position.x,holder.position.z+10.15);
+
+  const distancePenalty=THREE.MathUtils.clamp((distance-9)/18,0,.75);
+
+  probability*=1-distancePenalty;
+
+ }
+
+ probability=THREE.MathUtils.clamp(probability,0,1);
 
  let feedbackRank=timingRank;
 
- if(pressure>=.8)feedbackRank=Math.max(feedbackRank,3);
+ if(shooter==='home'){
 
- else if(pressure>=.5)feedbackRank=Math.max(feedbackRank,2);
+  if(pressure>=.8)feedbackRank=Math.max(feedbackRank,3);
 
- else if(pressure>=.2)feedbackRank=Math.max(feedbackRank,1);
+  else if(pressure>=.5)feedbackRank=Math.max(feedbackRank,2);
+
+  else if(pressure>=.2)feedbackRank=Math.max(feedbackRank,1);
+
+ }
 
  const feedback=[
 
@@ -902,15 +1032,7 @@ function shootBall(power,shooter='home'){
 
 }
 
-/*
-
- AI BASKETBALL MOVEMENT
-
- The bot chooses a new location, changes direction,
-
- uses side steps, makes quick jukes and occasionally drives.
-
-*/
+/* AI movement and juking */
 
 let aiTarget=new THREE.Vector3(0,0,-3);
 
@@ -928,11 +1050,7 @@ let aiLastShotSpot=new THREE.Vector3(99,0,99);
 
 function chooseAINewMove(){
 
- const playerDistance=Math.hypot(player.position.x-aiPlayer.position.x,player.position.z-aiPlayer.position.z);
-
- const hoopX=0,hoopZ=-10.15;
-
- // Pick a fresh shooting location, avoiding the previous one.
+ const difficulty=AI_DIFFICULTIES[aiDifficulty];
 
  let x,z,attempts=0;
 
@@ -972,13 +1090,13 @@ function chooseAINewMove(){
 
  aiLastShotSpot.set(x,0,z);
 
- aiMoveTimer=1.8+Math.random()*2.3;
+ aiMoveTimer=difficulty.moveMin+Math.random()*(difficulty.moveMax-difficulty.moveMin);
 
- aiJukeTimer=.35+Math.random()*.8;
+ aiJukeTimer=difficulty.jukeMin+Math.random()*(difficulty.jukeMax-difficulty.jukeMin);
 
  aiJukeDirection=Math.random()<.5?-1:1;
 
- aiJukeStrength=1.2+Math.random()*2.4;
+ aiJukeStrength=difficulty.jukeStrength+Math.random()*difficulty.jukeVariation;
 
 }
 
@@ -987,6 +1105,8 @@ function aiUpdate(delta){
  if(!aiMode||!playing||roundPhase!=='live')return;
 
  if(ballOwner==='ai'&&ballHeld){
+
+  const difficulty=AI_DIFFICULTIES[aiDifficulty];
 
   aiShootTimer-=delta;
 
@@ -1000,13 +1120,11 @@ function aiUpdate(delta){
 
    aiJukeDirection*=-1;
 
-   aiJukeStrength=1.2+Math.random()*2.8;
+   aiJukeStrength=difficulty.jukeStrength+Math.random()*difficulty.jukeVariation;
 
-   aiJukeTimer=.35+Math.random()*.75;
+   aiJukeTimer=difficulty.jukeMin+Math.random()*(difficulty.jukeMax-difficulty.jukeMin);
 
   }
-
-  // Move toward the current target, but add a quick sideways juke.
 
   const dx=aiTarget.x-aiPlayer.position.x;
 
@@ -1016,13 +1134,7 @@ function aiUpdate(delta){
 
   let moveX=0,moveZ=0;
 
-  if(dist>.25){
-
-   moveX=dx/dist;
-
-   moveZ=dz/dist;
-
-  }
+  if(dist>.25){moveX=dx/dist;moveZ=dz/dist;}
 
   const sideX=-moveZ*aiJukeDirection;
 
@@ -1036,13 +1148,11 @@ function aiUpdate(delta){
 
   const combinedLength=Math.hypot(combinedX,combinedZ)||1;
 
-  const speed=aiMoveStyle==='drive'?5.1:4.3;
+  const speed=difficulty.speed*(aiMoveStyle==='drive'?1.12:1);
 
   aiPlayer.position.x+=combinedX/combinedLength*speed*delta;
 
   aiPlayer.position.z+=combinedZ/combinedLength*speed*delta;
-
-  // Sometimes react to the player's position and create space.
 
   const px=aiPlayer.position.x-player.position.x;
 
@@ -1062,23 +1172,13 @@ function aiUpdate(delta){
 
   aiPlayer.position.z=THREE.MathUtils.clamp(aiPlayer.position.z,-8.5,8.5);
 
-  const faceX= -aiPlayer.position.x;
+  const faceX=-aiPlayer.position.x;
 
-  const faceZ= -10.15-aiPlayer.position.z;
+  const faceZ=-10.15-aiPlayer.position.z;
 
   aiPlayer.rotation.y=Math.atan2(faceX,-faceZ);
 
-  ball.position.set(
-
-   aiPlayer.position.x+.32,
-
-   1.05+Math.abs(Math.sin(elapsed*10))*.2,
-
-   aiPlayer.position.z-.3
-
-  );
-
-  // Shoot from different positions instead of always using one spot.
+  ball.position.set(aiPlayer.position.x+.32,1.05+Math.abs(Math.sin(elapsed*10))*.2,aiPlayer.position.z-.3);
 
   const hoopDistance=Math.hypot(aiPlayer.position.x,aiPlayer.position.z+10.15);
 
@@ -1092,7 +1192,7 @@ function aiUpdate(delta){
 
    shootBall(.98,'ai');
 
-   aiShootTimer=3.5+Math.random()*2.5;
+   aiShootTimer=difficulty.shootMin+Math.random()*(difficulty.shootMax-difficulty.shootMin);
 
    aiMoveTimer=0;
 
@@ -1100,19 +1200,21 @@ function aiUpdate(delta){
 
  }else if(ballOwner==='home'&&ballHeld){
 
-  // Defense: follow the player while moving side-to-side.
-
   const dx=player.position.x-aiPlayer.position.x;
 
   const dz=player.position.z-aiPlayer.position.z;
 
   const dist=Math.hypot(dx,dz);
 
+  const difficulty=AI_DIFFICULTIES[aiDifficulty];
+
+  const defenseSpeed=difficulty.speed*.7;
+
   if(dist>1.5){
 
-   aiPlayer.position.x+=dx/dist*3*delta;
+   aiPlayer.position.x+=dx/dist*defenseSpeed*delta;
 
-   aiPlayer.position.z+=dz/dist*3*delta;
+   aiPlayer.position.z+=dz/dist*defenseSpeed*delta;
 
   }
 
@@ -1330,13 +1432,19 @@ function startGame(useAI=false){
 
  document.querySelector('#countdownLabel').textContent='GET READY';
 
- document.querySelector('#status').textContent=aiMode?'PLAYING VS AI BOT':host?'HOST ROOM: '+roomCode:peerConnection?'PRIVATE ROOM':'PRACTICE PARK';
+ document.querySelector('#status').textContent=aiMode?'PLAYING VS AI BOT · '+aiDifficulty.toUpperCase():host?'HOST ROOM: '+roomCode:peerConnection?'PRIVATE ROOM':'PRACTICE PARK';
 
 }
 
 document.querySelector('#practice').addEventListener('click',()=>startGame(false));
 
-document.querySelector('#playAI').addEventListener('click',()=>startGame(true));
+document.querySelector('#startAIMatch').addEventListener('click',()=>{
+
+ document.querySelector('#difficultyPanel').classList.add('hidden');
+
+ startGame(true);
+
+});
 
 document.querySelector('#pause').addEventListener('click',()=>{
 
