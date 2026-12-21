@@ -302,13 +302,19 @@ scene.add(new THREE.HemisphereLight(0xe5f2ff,0x35413d,2));
 
 const sun=new THREE.DirectionalLight(0xffe4bd,2.8);
 
-sun.position.set(-12,22,10);sun.castShadow=true;
+sun.position.set(-12,22,10);
+
+sun.castShadow=true;
 
 sun.shadow.mapSize.set(1024,1024);
 
-sun.shadow.camera.left=-25;sun.shadow.camera.right=25;
+sun.shadow.camera.left=-25;
 
-sun.shadow.camera.top=25;sun.shadow.camera.bottom=-25;
+sun.shadow.camera.right=25;
+
+sun.shadow.camera.top=25;
+
+sun.shadow.camera.bottom=-25;
 
 scene.add(sun);
 
@@ -318,7 +324,15 @@ function addBox(w,h,d,mat,x,y,z){
 
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
 
- mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
+ mesh.position.set(x,y,z);
+
+ mesh.castShadow=true;
+
+ mesh.receiveShadow=true;
+
+ scene.add(mesh);
+
+ return mesh;
 
 }
 
@@ -326,7 +340,13 @@ function addCylinder(r,h,mat,x,y,z){
 
  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),mat);
 
- mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);return mesh;
+ mesh.position.set(x,y,z);
+
+ mesh.castShadow=true;
+
+ scene.add(mesh);
+
+ return mesh;
 
 }
 
@@ -334,19 +354,31 @@ function addFloor(w,d,mat,x=0,z=0,y=0){
 
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);
 
- mesh.rotation.x=-Math.PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);return mesh;
+ mesh.rotation.x=-Math.PI/2;
+
+ mesh.position.set(x,y,z);
+
+ mesh.receiveShadow=true;
+
+ scene.add(mesh);
+
+ return mesh;
 
 }
 
 const grass=material(0x65746b),asphalt=material(0x303a40),courtLine=material(0xf3f1e9),courtPaint=material(0x42525b);
 
-addFloor(100,100,grass,0,0,-.12);addFloor(20,28,asphalt);
+addFloor(100,100,grass,0,0,-.12);
+
+addFloor(20,28,asphalt);
 
 function strip(x,z,w,d,y=.025){
 
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.025,d),courtLine);
 
- m.position.set(x,y,z);scene.add(m);
+ m.position.set(x,y,z);
+
+ scene.add(m);
 
 }
 
@@ -354,19 +386,45 @@ function arc(radius,start,end,zCenter,y=.045){
 
  const pts=[];
 
- for(let i=0;i<=100;i++){const a=start+(end-start)*i/100;pts.push(new THREE.Vector3(Math.cos(a)*radius,y,zCenter+Math.sin(a)*radius));}
+ for(let i=0;i<=100;i++){
+
+  const a=start+(end-start)*i/100;
+
+  pts.push(new THREE.Vector3(Math.cos(a)*radius,y,zCenter+Math.sin(a)*radius));
+
+ }
 
  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xf3f1e9})));
 
 }
 
-strip(0,-11,14,.09);strip(0,11,14,.09);strip(-7,0,.09,22);strip(7,0,.09,22);strip(0,0,14,.07);
+strip(0,-11,14,.09);
+
+strip(0,11,14,.09);
+
+strip(-7,0,.09,22);
+
+strip(7,0,.09,22);
+
+strip(0,0,14,.07);
 
 addFloor(4.8,5.2,courtPaint,0,-8.3,.018);
 
-strip(0,-10.9,4.9,.07,.055);strip(-2.45,-8.3,.07,5.2,.055);strip(2.45,-8.3,.07,5.2,.055);strip(0,-5.7,4.9,.07,.055);
+strip(0,-10.9,4.9,.07,.055);
 
-arc(2.4,Math.PI,Math.PI*2,-5.7,.06);strip(-6.4,-4.7,.07,12.6,.055);strip(6.4,-4.7,.07,12.6,.055);arc(6.4,Math.PI,Math.PI*2,-10.7,.06);
+strip(-2.45,-8.3,.07,5.2,.055);
+
+strip(2.45,-8.3,.07,5.2,.055);
+
+strip(0,-5.7,4.9,.07,.055);
+
+arc(2.4,Math.PI,Math.PI*2,-5.7,.06);
+
+strip(-6.4,-4.7,.07,12.6,.055);
+
+strip(6.4,-4.7,.07,12.6,.055);
+
+arc(6.4,Math.PI,Math.PI*2,-10.7,.06);
 
 const steel=material(0x3c474c,.35,.8);
 
@@ -380,7 +438,11 @@ addBox(.8,.6,.04,material(0xf7f7ef),0,4.4,-10.79);
 
 const rim=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,10,48),material(0xf07825));
 
-rim.rotation.x=Math.PI/2;rim.position.set(0,3.58,-10.15);scene.add(rim);
+rim.rotation.x=Math.PI/2;
+
+rim.position.set(0,3.58,-10.15);
+
+scene.add(rim);
 
 for(let i=0;i<12;i++){
 
@@ -388,9 +450,9 @@ for(let i=0;i<12;i++){
 
  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
 
- new THREE.Vector3(Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46),
+  new THREE.Vector3(Math.cos(a)*.46,3.56,-10.15+Math.sin(a)*.46),
 
- new THREE.Vector3(Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28)
+  new THREE.Vector3(Math.cos(a)*.28,2.93,-10.15+Math.sin(a)*.28)
 
  ]),new THREE.LineBasicMaterial({color:0xe4e7e5})));
 
@@ -400,13 +462,17 @@ const fence=material(0x29363b,.5,.3);
 
 for(let x=-10;x<=10;x+=2){
 
- addCylinder(.05,2.3,fence,x,1.15,13);addCylinder(.05,2.3,fence,x,1.15,-13);
+ addCylinder(.05,2.3,fence,x,1.15,13);
+
+ addCylinder(.05,2.3,fence,x,1.15,-13);
 
 }
 
 for(const y of [.5,1.2,1.9])for(let x=-10;x<10;x+=2){
 
- addBox(2,.05,.05,fence,x+1,y,13);addBox(2,.05,.05,fence,x+1,y,-13);
+ addBox(2,.05,.05,fence,x+1,y,13);
+
+ addBox(2,.05,.05,fence,x+1,y,-13);
 
 }
 
@@ -416,59 +482,117 @@ function tree(x,z){
 
  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,1),material(0x3f704a));
 
- crown.position.set(x,2.8,z);scene.add(crown);
+ crown.position.set(x,2.8,z);
+
+ scene.add(crown);
 
 }
 
-tree(-13,-8);tree(13,-7);tree(-13,9);tree(13,9);
+tree(-13,-8);
+
+tree(13,-7);
+
+tree(-13,9);
+
+tree(13,9);
 
 const buildings=[material(0x52616a),material(0x46545c),material(0x6b6258)];
 
-for(let i=0;i<10;i++){const h=9+(i%4)*2;addBox(4.5,h,3,buildings[i%3],-25+i*5.5,h/2,-23);}
+for(let i=0;i<10;i++){
+
+ const h=9+(i%4)*2;
+
+ addBox(4.5,h,3,buildings[i%3],-25+i*5.5,h/2,-23);
+
+}
 
 function createPlayer(color){
 
- const group=new THREE.Group(),skin=material(0x98674b),jersey=material(color),shorts=material(0x202b36),shoes=material(0xe8e8e3);
+ const group=new THREE.Group();
 
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.43,.9,12),jersey);torso.position.y=1.45;group.add(torso);
+ const skin=material(0x98674b),jersey=material(color),shorts=material(0x202b36),shoes=material(0xe8e8e3);
 
- const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.12;group.add(head);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.35,.43,.9,12),jersey);
 
- const shortsMesh=new THREE.Mesh(new THREE.CylinderGeometry(.4,.35,.42,12),shorts);shortsMesh.position.y=.8;group.add(shortsMesh);
+ torso.position.y=1.45;
+
+ group.add(torso);
+
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);
+
+ head.position.y=2.12;
+
+ group.add(head);
+
+ const shortsMesh=new THREE.Mesh(new THREE.CylinderGeometry(.4,.35,.42,12),shorts);
+
+ shortsMesh.position.y=.8;
+
+ group.add(shortsMesh);
 
  for(const x of [-.2,.2]){
 
-  const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.48,.2),skin);leg.position.set(x,.45,0);group.add(leg);
+  const leg=new THREE.Mesh(new THREE.BoxGeometry(.18,.48,.2),skin);
 
-  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.38),shoes);shoe.position.set(x,.13,-.04);group.add(shoe);
+  leg.position.set(x,.45,0);
+
+  group.add(leg);
+
+  const shoe=new THREE.Mesh(new THREE.BoxGeometry(.25,.14,.38),shoes);
+
+  shoe.position.set(x,.13,-.04);
+
+  group.add(shoe);
 
  }
 
  for(const x of [-.43,.43]){
 
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),skin);arm.position.set(x,1.45,0);group.add(arm);
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,8),skin);
+
+  arm.position.set(x,1.45,0);
+
+  group.add(arm);
 
  }
 
  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
 
- scene.add(group);return group;
+ scene.add(group);
+
+ return group;
 
 }
 
 const player=createPlayer(0x1d9b79);
 
-player.position.set(0,0,3.5);
-
 const aiPlayer=createPlayer(0xd34d4d);
-
-aiPlayer.position.set(2,0,-1);
-
-aiPlayer.visible=false;
 
 const remotePlayers=new Map();
 
 let mode=1,aiMode=false;
+
+let homeSpawn={x:0,z:3.5};
+
+let opponentSpawn={x:2,z:-1};
+
+function placePlayers(){
+
+ player.position.set(homeSpawn.x,0,homeSpawn.z);
+
+ player.rotation.y=0;
+
+ aiPlayer.position.set(opponentSpawn.x,0,opponentSpawn.z);
+
+ aiPlayer.rotation.y=0;
+
+ for(const p of remotePlayers.values()){
+
+  p.mesh.position.set(p.x,0,p.z);
+
+ }
+
+}
 
 function setMode(n){
 
@@ -484,7 +608,9 @@ document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>set
 
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,24,20),material(0xd96c28,.8));
 
-ball.castShadow=true;scene.add(ball);
+ball.castShadow=true;
+
+scene.add(ball);
 
 const ballVelocity=new THREE.Vector3();
 
@@ -497,8 +623,6 @@ let pendingShotMade=true,rimTouched=false;
 let aiShootTimer=2.5;
 
 let playing=false,host=false,peer=null,roomCode='',connections=new Map(),playerId='',peerConnection=null;
-
-/* ROUND FLOW */
 
 const MATCH_TARGET=10;
 
@@ -518,7 +642,11 @@ function toast(message,type=''){
 
  const el=document.querySelector('#toast');
 
- el.textContent=message;el.className='';el.classList.add('show');
+ el.textContent=message;
+
+ el.className='';
+
+ el.classList.add('show');
 
  if(type)el.classList.add(type);
 
@@ -533,24 +661,6 @@ function updateScores(){
  document.querySelector('#homeScore').textContent=String(score).padStart(2,'0');
 
  document.querySelector('#awayScore').textContent=String(opponentScore).padStart(2,'0');
-
-}
-
-function placePlayers(){
-
- player.position.set(0,0,3.5);
-
- player.rotation.y=0;
-
- aiPlayer.position.set(2,0,-1);
-
- aiPlayer.rotation.y=0;
-
- for(const p of remotePlayers.values()){
-
-  p.mesh.position.set(p.x,0,p.z);
-
- }
 
 }
 
@@ -573,6 +683,8 @@ function resetBall(owner=ballOwner){
  ball.position.set(holder.position.x+.35,1.2,holder.position.z-.3);
 
 }
+
+/* WINNER'S BALL + SWITCHING SPAWNS */
 
 function beginScoredRound(shooter){
 
@@ -604,11 +716,21 @@ function beginScoredRound(shooter){
 
  ballVelocity.set(0,0,0);
 
+ // The player who scored keeps possession.
+
+ nextOwner=shooter;
+
+ // Swap the two starting positions after every basket.
+
+ const oldHome={...homeSpawn};
+
+ homeSpawn={...opponentSpawn};
+
+ opponentSpawn=oldHome;
+
  roundPhase='celebration';
 
  phaseTimer=ROUND_CELEBRATION;
-
- nextOwner=shooter==='home'?'ai':'home';
 
  if(score>=MATCH_TARGET||opponentScore>=MATCH_TARGET){
 
@@ -754,7 +876,7 @@ function updateMeter(){
 
  meterFill.style.height=`${chargeValue*100}%`;
 
- meterHint.textContent=chargeValue>=.97?'PERFECT!':chargeValue>=.8?'GOOD!':chargeValue>=.35?'EARLY':'VERY EARLY';
+ meterHint.textContent=chargeValue>=.97?'PERFECT!':chargeValue>=.8?'GOOD!':chargeValue>=.35?'EARLY':'VERY EARLY!';
 
 }
 
@@ -836,9 +958,7 @@ function aiUpdate(delta){
 
   aiShootTimer-=delta;
 
-  const desiredX=0;
-
-  const desiredZ=-3;
+  const desiredX=0,desiredZ=-3;
 
   const dx=desiredX-aiPlayer.position.x;
 
@@ -1000,9 +1120,17 @@ document.querySelector('#createRoom').addEventListener('click',()=>{
 
 document.querySelector('#copyCode').addEventListener('click',async()=>{
 
- try{await navigator.clipboard.writeText(roomCode);updateRoomMessage('ROOM CODE COPIED: '+roomCode);}
+ try{
 
- catch{updateRoomMessage('Your room code is: '+roomCode);}
+  await navigator.clipboard.writeText(roomCode);
+
+  updateRoomMessage('ROOM CODE COPIED: '+roomCode);
+
+ }catch{
+
+  updateRoomMessage('Your room code is: '+roomCode);
+
+ }
 
 });
 
@@ -1087,6 +1215,12 @@ function startGame(useAI=false){
  opponentScore=0;
 
  updateScores();
+
+ // Reset both starting spots for a fresh match.
+
+ homeSpawn={x:0,z:3.5};
+
+ opponentSpawn={x:2,z:-1};
 
  placePlayers();
 
@@ -1214,7 +1348,9 @@ function moveStick(event){
 
  if(length>max){dx=dx/length*max;dy=dy/length*max;}
 
- mobileX=dx/max;mobileZ=dy/max;
+ mobileX=dx/max;
+
+ mobileZ=dy/max;
 
  knob.style.transform=`translate(${dx}px,${dy}px)`;
 
@@ -1222,7 +1358,13 @@ function moveStick(event){
 
 function releaseStick(){
 
- stickPointer=null;mobileX=0;mobileZ=0;knob.style.transform='';
+ stickPointer=null;
+
+ mobileX=0;
+
+ mobileZ=0;
+
+ knob.style.transform='';
 
 }
 
