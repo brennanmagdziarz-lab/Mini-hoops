@@ -419,7 +419,44 @@ if(!profile.owned.includes('crossover'))profile.owned.unshift('crossover');
 function saveProfile(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(profile))}catch{}}
 function addCoins(n){profile.coins+=n;saveProfile();renderEconomy()}
 function renderEconomy(){$('#coinDisplay').textContent=profile.coins;renderShop();renderLoadout()}
-function renderShop(){$('#shopGrid').innerHTML='';for(const a of abilityData){const owned=profile.owned.includes(a.id),card=document.createElement('div');card.className='abilityCard'+(owned?' equipped':'');card.innerHTML=`<h3>${a.name}</h3><p>${a.desc}</p><button ${owned?'disabled':''}>${owned?'UNLOCKED':'🪙 '+a.price+' · BUY'}</button>`;card.querySelector('button').onclick=()=>{if(owned)return;if(profile.coins<a.price){toast('NOT ENOUGH COINS');return}profile.coins-=a.price;profile.owned.push(a.id);saveProfile();renderEconomy();toast(a.name+' UNLOCKED!','perfect')};$('#shopGrid').appendChild(card)}}
+
+function renderShop(){
+ $('#shopGrid').innerHTML='';
+
+ for(const a of abilityData){
+  const owned=profile.owned.includes(a.id);
+  const canAfford=profile.coins>=a.price;
+
+  const card=document.createElement('div');
+  card.className='abilityCard'+(owned?' equipped':'');
+
+  card.innerHTML=`
+   <h3>${a.name}</h3>
+   <p>${a.desc}</p>
+   <button ${owned||!canAfford?'disabled':''}
+    style="
+     background:${owned||!canAfford?'#34434b':'var(--lime)'};
+     color:${owned||!canAfford?'#aab5bd':'#101820'};
+     cursor:${owned||!canAfford?'not-allowed':'pointer'};
+    ">
+    ${owned?'UNLOCKED':!canAfford?'🔒 🪙 '+a.price+' · BUY':'🪙 '+a.price+' · BUY'}
+   </button>
+  `;
+
+  card.querySelector('button').onclick=()=>{
+   if(owned||!canAfford)return;
+
+   profile.coins-=a.price;
+   profile.owned.push(a.id);
+   saveProfile();
+   renderEconomy();
+   toast(a.name+' UNLOCKED!','perfect');
+  };
+
+  $('#shopGrid').appendChild(card);
+ }
+}
+
 function renderLoadout(){$('#slotGrid').innerHTML='';for(let i=0;i<4;i++){const id=profile.equipped[i],a=abilityData.find(x=>x.id===id),slot=document.createElement('div');slot.className='slot';slot.innerHTML=`<strong>${i+1}</strong><span>${a?a.name:'EMPTY'}</span>`;$('#slotGrid').appendChild(slot)}$('#loadoutGrid').innerHTML='';for(const a of abilityData.filter(x=>profile.owned.includes(x.id))){const equipped=profile.equipped.includes(a.id),card=document.createElement('div');card.className='abilityCard'+(equipped?' equipped':'');card.innerHTML=`<h3>${a.name}</h3><p>${a.desc}</p><button>${equipped?'UNEQUIP':profile.equipped.length>=4?'SLOTS FULL':'EQUIP MOVE'}</button>`;card.querySelector('button').onclick=()=>{if(equipped)profile.equipped=profile.equipped.filter(x=>x!==a.id);else if(profile.equipped.length<4)profile.equipped.push(a.id);else{toast('LOADOUT FULL');return}saveProfile();renderLoadout();renderMoveButtons()};$('#loadoutGrid').appendChild(card)}}
 function showTab(tab){document.querySelectorAll('.navTab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['play','shop','loadout'].forEach(t=>$('#'+t+'Tab').classList.toggle('hidden',t!==tab));renderEconomy()}
 document.querySelectorAll('.navTab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
