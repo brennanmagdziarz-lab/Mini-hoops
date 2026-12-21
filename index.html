@@ -572,8 +572,6 @@ const remotePlayers=new Map();
 
 let mode=1,aiMode=false;
 
-/* WINNING SIDE IS NOW THE OPPOSITE SIDE OF THE COURT. */
-
 const WINNING_SIDE={x:0,z:3.5};
 
 const OTHER_SIDE={x:2,z:-1};
@@ -592,11 +590,7 @@ function placePlayers(){
 
  aiPlayer.rotation.y=0;
 
- for(const p of remotePlayers.values()){
-
-  p.mesh.position.set(p.x,0,p.z);
-
- }
+ for(const p of remotePlayers.values())p.mesh.position.set(p.x,0,p.z);
 
 }
 
@@ -630,19 +624,9 @@ let aiShootTimer=2.5;
 
 let playing=false,host=false,peer=null,roomCode='',connections=new Map(),playerId='',peerConnection=null;
 
-const MATCH_TARGET=10;
+const MATCH_TARGET=10,ROUND_CELEBRATION=3,ROUND_COUNTDOWN=3;
 
-const ROUND_CELEBRATION=3;
-
-const ROUND_COUNTDOWN=3;
-
-let roundPhase='ready';
-
-let phaseTimer=0;
-
-let nextOwner='home';
-
-let matchOver=false;
+let roundPhase='ready',phaseTimer=0,nextOwner='home',matchOver=false;
 
 function toast(message,type=''){
 
@@ -702,8 +686,6 @@ function handleMiss(){
 
 }
 
-/* Winner always takes the winning side. */
-
 function beginScoredRound(shooter){
 
  if(roundPhase!=='live')return;
@@ -748,11 +730,7 @@ function beginScoredRound(shooter){
 
  phaseTimer=ROUND_CELEBRATION;
 
- if(score>=MATCH_TARGET||opponentScore>=MATCH_TARGET){
-
-  matchOver=true;
-
- }
+ if(score>=MATCH_TARGET||opponentScore>=MATCH_TARGET)matchOver=true;
 
 }
 
@@ -806,11 +784,7 @@ function updateRoundFlow(delta){
 
     phaseTimer=4;
 
-   }else{
-
-    beginPossessionCountdown();
-
-   }
+   }else beginPossessionCountdown();
 
   }
 
@@ -910,6 +884,18 @@ function finishCharge(){
 
 }
 
+/*
+
+ SHOOTING SYSTEM
+
+ Both players use the same timing percentages.
+
+ Defensive pressure smoothly lowers the make chance.
+
+ Distance penalties still apply after defensive pressure.
+
+*/
+
 function shootBall(power,shooter='home'){
 
  if(!ballHeld||roundPhase!=='live')return;
@@ -920,23 +906,143 @@ function shootBall(power,shooter='home'){
 
  shotBy=shooter;
 
- let probability,label,type;
+ let baseChance,timingLabel,timingType,timingRank;
 
- if(power>=.97){probability=1;label='PERFECT!';type='perfect';}
+ if(power>=.97){
 
- else if(power>=.8){probability=.75;label='GOOD!';type='good';}
+  baseChance=1;
 
- else if(power>=.35){probability=.4;label='EARLY!';type='early';}
+  timingLabel='PERFECT!';
 
- else{probability=.01;label='VERY EARLY!';type='veryearly';}
+  timingType='perfect';
+
+  timingRank=0;
+
+ }else if(power>=.8){
+
+  baseChance=.75;
+
+  timingLabel='GOOD!';
+
+  timingType='good';
+
+  timingRank=1;
+
+ }else if(power>=.35){
+
+  baseChance=.4;
+
+  timingLabel='EARLY!';
+
+  timingType='early';
+
+  timingRank=2;
+
+ }else{
+
+  baseChance=.01;
+
+  timingLabel='VERY EARLY!';
+
+  timingType='veryearly';
+
+  timingRank=3;
+
+ }
 
  const holder=shooter==='ai'?aiPlayer:player;
 
- const distance=Math.hypot(holder.position.x,holder.position.z+10.15);
+ const defender=shooter==='ai'?player:aiPlayer;
 
- probability*=1-THREE.MathUtils.clamp((distance-9)/18,0,.75);
+ // Defensive pressure is disabled in practice mode.
 
- if(shooter==='home')toast(label,type);
+ let guardDistance=Infinity;
+
+ if(aiMode){
+
+  guardDistance=Math.hypot(
+
+   holder.position.x-defender.position.x,
+
+   holder.position.z-defender.position.z
+
+  );
+
+ }
+
+ // 3 units away or farther = no pressure.
+
+ // 0.8 units or closer = completely guarded.
+
+ const pressure=THREE.MathUtils.clamp(
+
+  (3-guardDistance)/2.2,
+
+  0,
+
+  1
+
+ );
+
+ // Interpolate between normal and completely guarded chances.
+
+ const fullyGuardedChances=[.80,.50,.10,.00001];
+
+ const guardedChance=fullyGuardedChances[timingRank];
+
+ let probability=baseChance+(guardedChance-baseChance)*pressure;
+
+ // Distance penalty remains in effect.
+
+ const distance=Math.hypot(
+
+  holder.position.x,
+
+  holder.position.z+10.15
+
+ );
+
+ const distancePenalty=THREE.MathUtils.clamp(
+
+  (distance-9)/18,
+
+  0,
+
+  .75
+
+ );
+
+ probability*=1-distancePenalty;
+
+ probability=THREE.MathUtils.clamp(probability,0,1);
+
+ // Defensive pressure can worsen the displayed feedback.
+
+ // The final message can never be better than the meter timing.
+
+ let feedbackRank=timingRank;
+
+ if(pressure>=.8)feedbackRank=Math.max(feedbackRank,3);
+
+ else if(pressure>=.5)feedbackRank=Math.max(feedbackRank,2);
+
+ else if(pressure>=.2)feedbackRank=Math.max(feedbackRank,1);
+
+ const feedback=[
+
+  {label:'PERFECT!',type:'perfect'},
+
+  {label:'GOOD!',type:'good'},
+
+  {label:'EARLY!',type:'early'},
+
+  {label:'VERY EARLY!',type:'veryearly'}
+
+ ][feedbackRank];
+
+ if(shooter==='home')toast(feedback.label,feedback.type);
+
+ // Both the human player and AI can now miss.
 
  const made=Math.random()<probability;
 
@@ -1232,10 +1338,6 @@ function startGame(useAI=false){
 
  updateScores();
 
- // Initial setup: player starts on the other side,
-
- // opponent starts on the winning side.
-
  homeSpawn={...OTHER_SIDE};
 
  opponentSpawn={...WINNING_SIDE};
@@ -1508,17 +1610,9 @@ function update(delta){
 
      if(resetTimer>1.2)handleMiss();
 
-    }else{
+    }else resetTimer=0;
 
-     resetTimer=0;
-
-    }
-
-    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20){
-
-     handleMiss();
-
-    }
+    if(ball.position.z<-15||Math.abs(ball.position.x)>15||ball.position.y>20)handleMiss();
 
    }
 
